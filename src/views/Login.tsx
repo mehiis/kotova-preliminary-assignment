@@ -1,0 +1,118 @@
+import { useState, type FormEvent } from "react";
+import type { User } from "../types/user";
+
+interface UserSwitcherProps {
+  users: User[];
+  currentUser: User | null;
+  onQuickSwitch: (userId: string) => void;
+  onPasswordLogin: (email: string, password: string) => string | null;
+}
+
+const Login = ({
+  users,
+  currentUser,
+  onQuickSwitch,
+  onPasswordLogin,
+}: UserSwitcherProps) => {
+  const [email, setEmail] = useState(users[0]?.email ?? "");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    const err = onPasswordLogin(email, password);
+    setError(err);
+    if (!err) setPassword("");
+  };
+
+  return (
+    <>
+        <div className="mb-6 flex flex-col items-center justify-center text-center">
+          <svg
+            viewBox="0 0 3700 3700"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+            className="mb-5 h-30 w-auto"
+          >
+          <circle cx="1850" cy="1850" r="1850" fill="#1A1D38" />
+          <path
+            d="M1720 2502H1451V1134H1720V1650L2112 1134H2416L1924 1785L2315.46 2288H1977.51L1720 1957V2502Z"
+            fill="#fff"
+          />
+          <path
+            d="M2482 2502H2144L2054.53 2387H2392.5L2482 2502Z"
+            fill="#fff"
+          />
+        </svg>
+
+      <h1 className="text-xl font-bold tracking-tight text-slate-900">
+        Kotova – Vuoronhallinta ( Minidemo )
+      </h1>
+      <p className="mt-1 text-sm text-slate-600">
+        Kirjaudu sisään jatkaaksesi vuoroihin.
+      </p>
+    </div>
+
+    <div className="w-full max-w-2xl rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 pb-3 justify-center">
+
+        <label className="justify-center items-center gap-2 text-xs text-slate-600">
+          <span>Valitse käyttäjä (pikakirjautuminen): </span>
+          <select
+            value={currentUser?.id ?? ""}
+            onChange={(e) => {
+              setError(null);
+              onQuickSwitch(e.target.value);
+            }}
+            className="rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-900"
+          >
+            {users.map((u) => (
+              <option key={u.id} value={u.id}>
+                {u.name} ({u.role})
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      <form onSubmit={handleSubmit} className="mt-4 grid gap-3 sm:grid-cols-3">
+        <input
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="Sähköposti"
+          required
+          className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
+        />
+        <input
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          placeholder="Salasana (esim. demo123)"
+          required
+          className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
+        />
+        <button
+          type="submit"
+          className="rounded-lg bg-(--accent-color) px-4 py-2 text-sm font-semibold text-white hover:bg-(--focus-color)"
+        >
+          Kirjaudu
+        </button>
+      </form>
+
+      {error && (
+        <p role="alert" className="mt-2.5 text-xs font-medium text-rose-600">
+          {error}
+        </p>
+      )}
+    </div>
+
+    <p className="mt-3 text-sm text-red-600">
+        Tämä ei ole virallinen Kotova portaali!
+    </p>
+    </>
+  );
+};
+
+export default Login;
