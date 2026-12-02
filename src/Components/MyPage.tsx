@@ -95,13 +95,13 @@ const MyPage = ({
                     {isAssignedToMe &&
                       shift.releaseStatus === "pending_claim_approval" && (
                         <span className="rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-medium text-indigo-800">
-                          Toinen pyytänyt · odottaa esihenkilöä
+                          Vuorosi on varattu - odottaa esihenkilön vahvistusta
                         </span>
                       )}
 
                     {isPendingClaimByMe && (
                       <span className="rounded-full bg-sky-100 px-2.5 py-0.5 text-xs font-medium text-sky-800">
-                        Otopyyntö lähetetty · odottaa hyväksyntää
+                        Vuoro vapautettu muille varattavaksi
                       </span>
                     )}
                   </div>
