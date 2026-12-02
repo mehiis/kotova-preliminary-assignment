@@ -4,6 +4,7 @@ export interface User {
   id: string;
   name: string;
   email: string;
-  password: string; // Vain paikallista frontend-demoa varten
+  pnumber: string;
+  password: string;
   role: UserRole;
 }

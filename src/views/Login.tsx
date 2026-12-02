@@ -10,11 +10,10 @@ interface UserSwitcherProps {
 
 const Login = ({
   users,
-  currentUser,
   onQuickSwitch,
   onPasswordLogin,
 }: UserSwitcherProps) => {
-  const [email, setEmail] = useState(users[0]?.email ?? "");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
 
@@ -57,23 +56,24 @@ const Login = ({
     <div className="w-full max-w-2xl rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
       <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 pb-3 justify-center">
 
-        <label className="justify-center items-center gap-2 text-xs text-slate-600">
+        <label className="justify-center items-center gap-2 text-sm text-slate-600">
           <span>Valitse käyttäjä (pikakirjautuminen): </span>
-          <select
-            value={currentUser?.id ?? ""}
-            onChange={(e) => {
-              setError(null);
-              onQuickSwitch(e.target.value);
-            }}
-            className="rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-900"
-          >
-            {users.map((u) => (
-              <option key={u.id} value={u.id}>
-                {u.name} ({u.role})
-              </option>
-            ))}
-          </select>
         </label>
+          <div className="flex gap-2">
+            {users.slice(0, 3).map((u) => (
+              <button
+                key={u.id}
+                type="button"
+                onClick={() => {
+                  setError(null);
+                  onQuickSwitch(u.id);
+                }}
+                className="rounded-md border px-3 py-1.5 text-xs font-medium transition-colors text-(--primary-color) bg-(--accent-color) hover:bg-(--focus-color)">
+                {u.name} ({u.role})
+              </button>
+            ))}
+          </div>
+
       </div>
 
       <form onSubmit={handleSubmit} className="mt-4 grid gap-3 sm:grid-cols-3">
@@ -81,7 +81,7 @@ const Login = ({
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          placeholder="Sähköposti"
+          placeholder="etunimi@Kotova.fi"
           required
           className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
         />
@@ -89,7 +89,7 @@ const Login = ({
           type="password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          placeholder="Salasana (esim. demo123)"
+          placeholder="Salasana: 'demo123'"
           required
           className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
         />

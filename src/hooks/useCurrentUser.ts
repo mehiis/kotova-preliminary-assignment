@@ -23,7 +23,7 @@ export const useCurrentUser = (users: User[]) => {
         window.localStorage.removeItem(CURRENT_USER_KEY);
       }
     } catch {
-      // Ohitetaan tallennusvirheet demossa
+      // DEMO SKIP
     }
   }, [currentUser]);
 

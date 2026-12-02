@@ -1,7 +1,12 @@
 import { useMemo, useState, type Dispatch, type SetStateAction } from "react";
-import {ShiftCard} from "../Components/ShiftCard";
-import { useAuth } from "../context/AuthContext";
+import { CITIES } from "../constants/cities";
 import type { Shift } from "../types/shift";
+import {
+  cancelOpenShiftRequest,
+  claimReleasedShift,
+  hasOverlappingShift,
+  requestOpenShift,
+} from "../utils/shiftWorkFlow";
 
 interface ShiftsProps {
   shifts: Shift[];
@@ -9,189 +14,244 @@ interface ShiftsProps {
   currentEmployeeId: string;
 }
 
-interface ShiftDateGroup {
-  date: string;
-  shifts: Shift[];
-}
-
-const overlaps = (a: Shift, b: Shift): boolean => {
-  if (a.date !== b.date || a.id === b.id) return false;
-  return a.startTime < b.endTime && a.endTime > b.startTime;
-};
-
-const toComparableDateTime = (shift: Shift): string =>
-  `${shift.date} ${shift.startTime}`;
-
-const formatDateHeading = (dateStr: string): string => {
-  const [year, month, day] = dateStr.split("-").map(Number);
-  if (!year || !month || !day) return dateStr;
-
-  const dateObj = new Date(year, month - 1, day);
-  return dateObj.toLocaleDateString("fi-FI", {
-    weekday: "long",
-    day: "numeric",
-    month: "numeric",
-    year: "numeric",
-  });
-};
-
-const Shifts = ({
-  shifts,
-  setShifts,
-  currentEmployeeId,
-}: ShiftsProps) => {
-  const { currentUser } = useAuth();
-  const [error, setError] = useState<string | null>(null);
+const Shifts = ({ shifts, setShifts, currentEmployeeId }: ShiftsProps) => {
   const [selectedCity, setSelectedCity] = useState<string>("ALL");
+  const [feedback, setFeedback] = useState<{
+    type: "error" | "info";
+    message: string;
+  } | null>(null);
 
-  const isManager = currentUser?.role === "manager";
-  const canTakeShift = !isManager;
+  const visibleShifts = useMemo(() => {
+    return shifts
+      .filter((shift) => {
+        if (shift.status === "cancelled") return false;
 
-  const cities = useMemo(() => {
-    const unbooked = shifts.filter(
-      (shift) => shift.status !== "booked" && !shift.assignedTo
-    );
-  const uniqueCities = Array.from(
-      new Set(unbooked.map((shift) => shift.city).filter(Boolean))
-    );
-    return uniqueCities.sort((a, b) => a.localeCompare(b, "fi"));
-  }, [shifts]);
+        const isOpenShift = shift.status === "open" && !shift.assignedTo;
+        const isReleasableShift =
+          shift.releaseStatus === "pending_release" &&
+          Boolean(shift.releaseRequestedBy);
 
-  const groupedShifts = useMemo<ShiftDateGroup[]>(() => {
-    const unbooked = shifts.filter((shift) => {
-      const isAvailable = shift.status !== "booked" && !shift.assignedTo;
-      if (!isAvailable) return false;
-      if (selectedCity === "ALL") return true;
-      return shift.city.toLowerCase() === selectedCity.toLowerCase();
-    });
-
-    // Aikajärjestys: seuraava keikka ensimmäisenä
-    const chronologicallySorted = [...unbooked].sort((a, b) =>
-      toComparableDateTime(a).localeCompare(toComparableDateTime(b))
-    );
-
-    const groupsMap = new Map<string, Shift[]>();
-    for (const shift of chronologicallySorted) {
-      const existing = groupsMap.get(shift.date);
-      if (existing) {
-        existing.push(shift);
-      } else {
-        groupsMap.set(shift.date, [shift]);
-      }
-    }
-
-    return Array.from(groupsMap.entries())
-      .sort(([dateA], [dateB]) => dateA.localeCompare(dateB))
-      .map(([date, dayShifts]) => ({
-        date,
-        shifts: dayShifts,
-      }));
+        if (!isOpenShift && !isReleasableShift) return false;
+        if (selectedCity === "ALL") return true;
+        return (shift.city ?? "").toLowerCase() === selectedCity.toLowerCase();
+      })
+      .sort((a, b) =>
+        `${a.date} ${a.startTime}`.localeCompare(`${b.date} ${b.startTime}`)
+      );
   }, [shifts, selectedCity]);
 
-  const handleTakeShift = (shiftId: number, employeeId: string) => {
-    setError(null);
+  const handleRequestOpenShift = (shift: Shift) => {
+    setFeedback(null);
 
-    if (!canTakeShift) {
-      setError("Työnjohto (manager) ei voi ottaa työvuoroja.");
+    if (shift.claimRequests?.includes(currentEmployeeId)) {
       return;
     }
 
-    const target = shifts.find((s) => s.id === shiftId);
-    if (!target || target.status !== "open" || target.assignedTo) {
-      setError("Vuoro on jo varattu tai ei ole enää avoin.");
-      return;
-    }
-
-    const myShifts = shifts.filter((s) => s.assignedTo === employeeId);
-    const conflict = myShifts.find((s) => overlaps(s, target));
-    if (conflict) {
-      setError(
-        `Vuoro menee päällekkäin oman vuorosi "${conflict.title}" (${conflict.startTime}–${conflict.endTime}) kanssa.`
-      );
+    if (hasOverlappingShift(shifts, shift, currentEmployeeId)) {
+      setFeedback({
+        type: "error",
+        message:
+          "Sinulla on jo päällekkäinen vuoro tai pyyntö samalle ajankohdalle. Vuoroa ei voitu pyytää.",
+      });
       return;
     }
 
     setShifts((prev) =>
-      prev.map((s) =>
-        s.id === shiftId ? { ...s, status: "booked", assignedTo: employeeId } : s
+      prev.map((item) =>
+        item.id === shift.id ? requestOpenShift(item, currentEmployeeId) : item
+      )
+    );
+
+    setFeedback({
+      type: "info",
+      message:
+        "Vuoropyyntö lähetetty. Odottaa esihenkilön hyväksyntää.",
+    });
+  };
+
+  const handleCancelOpenRequest = (shiftId: number) => {
+    setFeedback(null);
+    setShifts((prev) =>
+      prev.map((item) =>
+        item.id === shiftId
+          ? cancelOpenShiftRequest(item, currentEmployeeId)
+          : item
       )
     );
   };
 
+  const handleClaimReleasableShift = (shift: Shift) => {
+    setFeedback(null);
+
+    if (shift.releaseRequestedBy === currentEmployeeId) {
+      setFeedback({
+        type: "error",
+        message: "Et voi ottaa vuoroa, jonka vapautusta olet itse pyytänyt.",
+      });
+      return;
+    }
+
+    if (hasOverlappingShift(shifts, shift, currentEmployeeId)) {
+      setFeedback({
+        type: "error",
+        message:
+          "Vuoro on päällekkäinen olemassa olevan vuorosi kanssa. Otopyyntöä ei voitu tehdä.",
+      });
+      return;
+    }
+
+    setShifts((prev) =>
+      prev.map((item) =>
+        item.id === shift.id ? claimReleasedShift(item, currentEmployeeId) : item
+      )
+    );
+
+    setFeedback({
+      type: "info",
+      message:
+        "Otopyyntö lähetetty. Vuoro siirtyy uudelle työntekijälle, kun esihenkilö hyväksyy vapautuksen ja oton.",
+    });
+  };
+
   return (
-    <section className="w-full space-y-6">
-      <div className="flex flex-wrap items-center py-15 bg-(--accent-color)">
-        <div className="max-w-4xl mx-auto px-8 xl:px-0">
-        <div className="text-(--primary-color)">
-          <p className="text-md font-semibold">
-            Vapaat vuorot
-          </p>
-          <p className="text-sm">
-            Voit suodattaa vapaita työvuoroja kaupungin mukaan. Vapaat työvuorot näytetään alkamisajankohdan mukaisessa järjestyksessä.
+    <section className="mx-auto w-full max-w-4xl px-4 py-6">
+      <div className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">
+            Avoimet vuorot
+          </h1>
+          <p className="text-sm text-slate-600">
+            Pyydä avointa vuoroa (esihenkilö vahvistaa) tai pyydä vapautusjonossa olevaa vuoroa.
           </p>
         </div>
 
-        <label className="flex items-right text-right justify-end gap-2 text-sm font-medium text-(--primary-color) pt-10">
-          <span className="pt-1">Missä kaupungissa haluaisit työskennellä?:</span>
-          <select
-            value={selectedCity}
-            onChange={(e) => setSelectedCity(e.target.value)}
-            className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-900"
-          >
-            <option value="ALL">Kaikki kaupungit</option>
-            {cities.map((city) => (
-              <option key={city} value={city}>
-                {city}
-              </option>
-            ))}
-          </select>
-        </label>
+        <select
+          value={selectedCity}
+          onChange={(e) => setSelectedCity(e.target.value)}
+          aria-label="Suodata kaupungin mukaan"
+          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800"
+        >
+          <option value="ALL">Kaikki kaupungit</option>
+          {CITIES.map((city) => (
+            <option key={city} value={city}>
+              {city}
+            </option>
+          ))}
+        </select>
       </div>
-      </div>
-<div className="max-w-4xl mx-auto px-8 xl:px-0">
-      {error && (
+
+      {feedback && (
         <div
           role="alert"
-          className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+          className={`mb-4 rounded-xl border px-4 py-3 text-sm ${
+            feedback.type === "error"
+              ? "border-rose-200 bg-rose-50 text-rose-800"
+              : "border-sky-200 bg-sky-50 text-sky-900"
+          }`}
         >
-          {error}
+          {feedback.message}
         </div>
       )}
 
-      {groupedShifts.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-600">
-          Valitulla kaupungilla ei ole varaamattomia vuoroja.
+      {visibleShifts.length === 0 ? (
+        <div className="rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-600">
+          Valituilla ehdoilla ei löytynyt vuoroja.
         </div>
       ) : (
-        <div className="space-y-6">
-          {groupedShifts.map((group) => (
-            <div key={group.date} className="space-y-3">
-              <div className="flex items-center justify-between border-b border-slate-200 pb-2">
-                <h3 className="text-sm font-bold capitalize text-slate-900">
-                  {formatDateHeading(group.date)}
-                </h3>
-                <span className="text-xs font-medium text-slate-500">
-                  {group.shifts.length}{" "}
-                  {group.shifts.length === 1 ? "vuoro" : "vuoroa"}
-                </span>
-              </div>
+        <div className="space-y-3">
+          {visibleShifts.map((shift) => {
+            const isReleasable = shift.releaseStatus === "pending_release";
+            const isRequestedByMe = shift.releaseRequestedBy === currentEmployeeId;
+            const overlaps = hasOverlappingShift(shifts, shift, currentEmployeeId);
+            const requestCount = shift.claimRequests?.length ?? 0;
+            const alreadyRequestedOpen =
+              shift.claimRequests?.includes(currentEmployeeId) ?? false;
 
-              <div className="flex flex-col gap-3">
-                {group.shifts.map((shift) => (
-                  <ShiftCard
-                    key={shift.id}
-                    shift={shift}
-                    currentEmployeeId={currentEmployeeId}
-                    onTakeShift={handleTakeShift}
-                    disabled={!canTakeShift}
-                  />
-                ))}
+            return (
+              <div
+                key={shift.id}
+                className="flex flex-col justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center"
+              >
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="font-semibold text-slate-900">
+                      {shift.title}
+                    </h2>
+                    {isReleasable ? (
+                      <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-800">
+                        Vapautusjonossa (odottaa esihenkilöä)
+                      </span>
+                    ) : (
+                      <>
+                        <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-medium text-emerald-800">
+                          Avoin
+                        </span>
+                        {requestCount > 0 && (
+                          <span className="rounded-full bg-sky-100 px-2.5 py-0.5 text-xs font-medium text-sky-800">
+                            {requestCount} {requestCount === 1 ? "pyyntö" : "pyyntöä"}
+                          </span>
+                        )}
+                      </>
+                    )}
+                  </div>
+
+                  <p className="mt-1 text-sm text-slate-600">
+                    {shift.date} · {shift.startTime}–{shift.endTime}
+                  </p>
+                  <p className="text-xs text-slate-500">
+                    {shift.customer} — {shift.address}, {shift.zipcode}{" "}
+                    {shift.city}
+                  </p>
+                  {overlaps && !isRequestedByMe && !alreadyRequestedOpen && (
+                    <p className="mt-1 text-xs font-medium text-rose-600">
+                      Päällekkäinen oman vuorosi kanssa
+                    </p>
+                  )}
+                </div>
+
+                <div className="flex shrink-0 items-center gap-2">
+                  {isReleasable ? (
+                    isRequestedByMe ? (
+                      <span className="text-xs font-medium text-slate-500">
+                        Oma vapautuspyyntösi
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => handleClaimReleasableShift(shift)}
+                        className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 cursor-pointer"
+                      >
+                        Ota vapautettava vuoro
+                      </button>
+                    )
+                  ) : alreadyRequestedOpen ? (
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-medium text-sky-800">
+                        Pyydetty
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleCancelOpenRequest(shift.id)}
+                        className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-red-600 hover:text-white cursor-pointer"
+                      >
+                        Peru pyyntö
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => handleRequestOpenShift(shift)}
+                      className="rounded-lg bg-(--accent-color) px-4 py-2 text-xs font-semibold text-white hover:bg-(--focus-color) cursor-pointer"
+                    >
+                      Pyydä vuoroa
+                    </button>
+                  )}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
-      </div>
     </section>
   );
 };

@@ -11,7 +11,7 @@ const Layout = () => {
         <Outlet />
         </main>
 
-        <div className="bg-(--background-color) py-10"/>
+        <div className="bg-(--background-color) py-10 mt-5"/>
         <Footer/>
     </>
   )

@@ -1,11 +1,15 @@
-import { useState, type Dispatch, type SetStateAction } from "react";
+import type { Dispatch, SetStateAction } from "react";
 import type { Shift } from "../types/shift";
+import {
+  cancelShiftReleaseRequest,
+  requestShiftRelease,
+} from "../utils/shiftWorkFlow";
 
-interface OmatVuorotProps {
+interface MyPageProps {
   shifts: Shift[];
   setShifts: Dispatch<SetStateAction<Shift[]>>;
   currentEmployeeId: string;
-  currentEmployeeName?: string;
+  currentEmployeeName: string;
 }
 
 const MyPage = ({
@@ -13,155 +17,123 @@ const MyPage = ({
   setShifts,
   currentEmployeeId,
   currentEmployeeName,
-}: OmatVuorotProps) => {
-  const [confirmingId, setConfirmingId] = useState<number | null>(null);
-  const [feedback, setFeedback] = useState<string | null>(null);
-
+}: MyPageProps) => {
   const myShifts = shifts
-    .filter((shift) => shift.assignedTo === currentEmployeeId)
+    .filter(
+      (shift) =>
+        shift.status !== "cancelled" &&
+        (shift.assignedTo === currentEmployeeId ||
+          shift.pendingClaimBy === currentEmployeeId)
+    )
     .sort((a, b) =>
       `${a.date} ${a.startTime}`.localeCompare(`${b.date} ${b.startTime}`)
     );
 
-  const handleReleaseShift = (shiftId: number) => {
-    const target = shifts.find((s) => s.id === shiftId);
-
+  const handleRequestRelease = (shiftId: number) => {
     setShifts((prev) =>
-      prev.map((shift) => {
-        if (shift.id !== shiftId || shift.assignedTo !== currentEmployeeId) {
-          return shift;
-        }
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        const { assignedTo: _removed, ...rest } = shift;
-        return {
-          ...rest,
-          status: "open",
-        };
-      })
+      prev.map((shift) =>
+        shift.id === shiftId
+          ? requestShiftRelease(shift, currentEmployeeId)
+          : shift
+      )
     );
+  };
 
-    setConfirmingId(null);
-    if (target) {
-      setFeedback(`Vuoro "${target.title}" vapautettiin takaisin avoimeksi.`);
-    }
+  const handleCancelRelease = (shiftId: number) => {
+    setShifts((prev) =>
+      prev.map((shift) =>
+        shift.id === shiftId
+          ? cancelShiftReleaseRequest(shift, currentEmployeeId)
+          : shift
+      )
+    );
   };
 
   return (
-    <section className="w-full max-w-4xl space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-2 border-b border-slate-200 pb-4">
-        <div>
-          <p className="mt-1 text-sm text-slate-600">
-            {currentEmployeeName
-              ? `Hei, ${currentEmployeeName}!`
-              : `Työntekijä-ID: ${currentEmployeeId}`}
-          </p>
-          <h2 className="text-xl font-bold tracking-tight text-slate-900">
-            Omat vuorot
-          </h2>
-
-        </div>
-        <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
-          Varattuja vuoroja: {myShifts.length}
-        </span>
+    <section className="mx-auto w-full max-w-4xl px-4 py-6">
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold text-slate-900">Omat vuorot</h1>
+        <p className="text-sm text-slate-600">
+          Kirjautunut: <strong>{currentEmployeeName}</strong>
+        </p>
       </div>
 
-      {feedback && (
-        <div
-          role="status"
-          className="flex items-center justify-between gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900"
-        >
-          <span>{feedback}</span>
-          <button
-            type="button"
-            onClick={() => setFeedback(null)}
-            className="text-xs font-semibold text-emerald-700 hover:underline"
-          >
-            Piilota
-          </button>
-        </div>
-      )}
-
       {myShifts.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center">
-          <p className="text-sm font-medium text-slate-800">
-            Sinulla ei ole tällä hetkellä varattuja vuoroja.
-          </p>
-          <p className="mt-1 text-xs text-slate-500">
-            Voit varata uusia vuoroja Avoimet vuorot -näkymästä.
-          </p>
+        <div className="rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-600">
+          Sinulla ei ole tällä hetkellä varattuja tai odottavia vuoroja.
         </div>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="space-y-3">
           {myShifts.map((shift) => {
-            const isConfirming = confirmingId === shift.id;
+            const isAssignedToMe = shift.assignedTo === currentEmployeeId;
+            const isPendingClaimByMe =
+              shift.pendingClaimBy === currentEmployeeId &&
+              shift.releaseStatus === "pending_claim_approval";
 
             return (
-              <article
+              <div
                 key={shift.id}
-                className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+                className="flex flex-col justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center"
               >
                 <div>
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <h3 className="text-base font-semibold text-slate-900">
-                        {shift.title}
-                      </h3>
-                      <p className="mt-0.5 text-sm text-slate-600">
-                        {shift.customer}
-                      </p>
-                    </div>
-                    <span className="inline-flex shrink-0 items-center rounded-full bg-slate-900 px-3 py-1 text-xs font-semibold text-white">
-                      Varattu sinulle
-                    </span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="font-semibold text-slate-900">
+                      {shift.title}
+                    </h2>
+
+                    {isAssignedToMe && shift.releaseStatus === "pending_release" && (
+                      <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-800">
+                        Vapautuspyyntö jonossa
+                      </span>
+                    )}
+
+                    {isAssignedToMe &&
+                      shift.releaseStatus === "pending_claim_approval" && (
+                        <span className="rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-medium text-indigo-800">
+                          Toinen pyytänyt · odottaa esihenkilöä
+                        </span>
+                      )}
+
+                    {isPendingClaimByMe && (
+                      <span className="rounded-full bg-sky-100 px-2.5 py-0.5 text-xs font-medium text-sky-800">
+                        Otopyyntö lähetetty · odottaa hyväksyntää
+                      </span>
+                    )}
                   </div>
 
-                  <dl className="mt-4 space-y-2 text-sm text-slate-700">
-                    <div>
-                      <dt className="text-xs font-medium text-slate-500">
-                        Päivä ja kellonaika
-                      </dt>
-                      <dd className="font-medium text-slate-900">
-                        {shift.date} · {shift.startTime}–{shift.endTime}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt className="text-xs font-medium text-slate-500">
-                        Osoite
-                      </dt>
-                      <dd className="text-slate-800">{shift.address}</dd>
-                    </div>
-                  </dl>
+                  <p className="mt-1 text-sm text-slate-600">
+                    {shift.date} · {shift.startTime}–{shift.endTime}
+                  </p>
+                  <p className="text-xs text-slate-500">
+                    {shift.customer} — {shift.address}, {shift.zipcode}{" "}
+                    {shift.city}
+                  </p>
                 </div>
 
-                <div className="mt-5 flex items-center justify-end gap-2 border-t border-slate-100 pt-4">
-                  {isConfirming ? (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => handleReleaseShift(shift.id)}
-                        className="rounded-lg bg-rose-600 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2"
-                      >
-                        Vahvista vapautus
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setConfirmingId(null)}
-                        className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50"
-                      >
-                        Peruuta
-                      </button>
-                    </>
-                  ) : (
+                <div className="flex shrink-0 items-center gap-2">
+                  {isAssignedToMe && shift.releaseStatus === "none" && (
                     <button
                       type="button"
-                      onClick={() => setConfirmingId(shift.id)}
-                      className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 transition-colors hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2"
+                      onClick={() => handleRequestRelease(shift.id)}
+                      className="rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-900 hover:bg-amber-100 cursor-pointer"
                     >
-                      Vapauta vuoro
+                      Pyydä vapautusta
                     </button>
                   )}
+
+                  {isAssignedToMe &&
+                    (shift.releaseStatus === "pending_release" ||
+                      shift.releaseStatus === "pending_claim_approval") && (
+                      <button
+                        type="button"
+                        onClick={() => handleCancelRelease(shift.id)}
+                        className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                      >
+                        Peru vapautuspyyntö
+                      </button>
+                    )}
                 </div>
-              </article>
+              </div>
             );
           })}
         </div>

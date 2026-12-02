@@ -1,259 +1,417 @@
-import { useState, type Dispatch, type FormEvent, type SetStateAction } from "react";
-import type { Shift, ShiftStatus } from "../types/shift";
+import {
+  useMemo,
+  useState,
+  type Dispatch,
+  type FormEvent,
+  type SetStateAction,
+} from "react";
+import PendingRequestsSection from "../Components/PendingRequestSection";
+import { CITIES } from "../constants/cities";
+import type { Shift } from "../types/shift";
 import type { User } from "../types/user";
-import { CITIES, type City } from "../constants/cities";
 
 interface AdminProps {
   shifts: Shift[];
   setShifts: Dispatch<SetStateAction<Shift[]>>;
-  users?: User[];
+  users: User[];
   onResetShifts?: () => void;
 }
 
-interface AdminFormState {
+interface NewShiftForm {
   title: string;
   customer: string;
   address: string;
-  city: City;
+  city: string;
   zipcode: string;
   date: string;
   startTime: string;
   endTime: string;
-  assignedTo: string;
 }
 
-const initialFormState: AdminFormState = {
+const createEmptyForm = (): NewShiftForm => ({
   title: "",
   customer: "",
   address: "",
-  city: "Helsinki",
+  city: CITIES[0] ?? "Helsinki",
   zipcode: "",
-  date: "2026-12-03",
+  date: "",
   startTime: "08:00",
-  endTime: "12:00",
-  assignedTo: "",
+  endTime: "16:00",
+});
+
+const getUserPhone = (user: User): string | undefined => {
+  const record = user as User & { phone?: string; phoneNumber?: string };
+  return record.phone ?? record.phoneNumber;
 };
 
-const Admin = ({
-  shifts,
-  setShifts,
-  users = [],
-  onResetShifts,
-}: AdminProps) => {
-  const [form, setForm] = useState<AdminFormState>(initialFormState);
-  const [statusFilter, setStatusFilter] = useState<"all" | ShiftStatus>("all");
-  const [error, setError] = useState<string | null>(null);
-  const [feedback, setFeedback] = useState<string | null>(null);
+const getShiftStartDate = (shift: Shift): Date => {
+  return new Date(`${shift.date}T${shift.startTime}:00`);
+};
 
-  const getUserName = (userId?: string) => {
-    if (!userId) return "Ei osoitettu";
-    const found = users.find((u) => u.id === userId);
-    return found ? `${found.name} (${found.id})` : userId;
+const getShiftEndDate = (shift: Shift): Date => {
+  return new Date(`${shift.date}T${shift.endTime}:00`);
+};
+
+const FORTY_EIGHT_HOURS_MS = 48 * 60 * 60 * 1000;
+
+const Admin = ({ shifts, setShifts, users, onResetShifts }: AdminProps) => {
+  const [form, setForm] = useState<NewShiftForm>(createEmptyForm);
+  const [formMessage, setFormMessage] = useState<string | null>(null);
+  const [expandedShiftIds, setExpandedShiftIds] = useState<number[]>([]);
+  const [onlyUrgent48h, setOnlyUrgent48h] = useState(false);
+
+  const userById = useMemo(() => {
+    const map = new Map<string, User>();
+    users.forEach((u) => map.set(u.id, u));
+    return map;
+  }, [users]);
+
+  const { urgentUnassignedShifts, openShifts, confirmedUpcomingShifts } =
+    useMemo(() => {
+      const now = new Date();
+      const nowMs = now.getTime();
+
+      const sortByStart = (a: Shift, b: Shift) =>
+        `${a.date} ${a.startTime}`.localeCompare(`${b.date} ${b.startTime}`);
+
+      const urgent: Shift[] = [];
+      const open: Shift[] = [];
+      const confirmed: Shift[] = [];
+
+      shifts.forEach((shift) => {
+        if (shift.status === "cancelled") return;
+
+        const startMs = getShiftStartDate(shift).getTime();
+        const endMs = getShiftEndDate(shift).getTime();
+
+        const isUnassigned = shift.status === "open" && !shift.assignedTo;
+        const diffMs = startMs - nowMs;
+        const startsWithin48h = diffMs >= 0 && diffMs <= FORTY_EIGHT_HOURS_MS;
+
+        if (isUnassigned) {
+          if (startsWithin48h) {
+            urgent.push(shift);
+          }
+          open.push(shift);
+          return;
+        }
+
+        if (shift.status === "booked" && shift.assignedTo && endMs >= nowMs) {
+          confirmed.push(shift);
+        }
+      });
+
+      return {
+        urgentUnassignedShifts: urgent.sort(sortByStart),
+        openShifts: open.sort(sortByStart),
+        confirmedUpcomingShifts: confirmed.sort(sortByStart),
+      };
+    }, [shifts]);
+
+  const displayedOpenShifts = onlyUrgent48h
+    ? urgentUnassignedShifts
+    : openShifts;
+
+  const toggleExpanded = (shiftId: number) => {
+    setExpandedShiftIds((prev) =>
+      prev.includes(shiftId)
+        ? prev.filter((id) => id !== shiftId)
+        : [...prev, shiftId]
+    );
+  };
+
+  const handleChange = (field: keyof NewShiftForm, value: string) => {
+    setForm((prev) => ({ ...prev, [field]: value }));
   };
 
   const handleCreateShift = (e: FormEvent) => {
     e.preventDefault();
-    setError(null);
-    setFeedback(null);
-
-    const title = form.title.trim();
-    const customer = form.customer.trim();
-    const address = form.address.trim();
-    const zipcode = form.zipcode.trim();
-
-    if (!title || !customer || !address || !zipcode) {
-      setError("Täytä otsikko, asiakas, osoite ja postinumero.");
-      return;
-    }
-
-    if (!CITIES.includes(form.city)) {
-      setError("Valitse kaupunki listasta.");
-      return;
-    }
-
-    if (form.endTime <= form.startTime) {
-      setError("Päättymisajan täytyy olla alkamisajan jälkeen.");
-      return;
-    }
+    setFormMessage(null);
 
     const nextId =
       shifts.length > 0 ? Math.max(...shifts.map((s) => s.id)) + 1 : 1;
 
-    const hasAssignee = form.assignedTo.trim().length > 0;
     const newShift: Shift = {
       id: nextId,
-      title,
-      customer,
-      address,
+      title: form.title.trim(),
+      customer: form.customer.trim(),
+      address: form.address.trim(),
       city: form.city,
-      zipcode,
+      zipcode: form.zipcode.trim(),
       date: form.date,
       startTime: form.startTime,
       endTime: form.endTime,
-      status: hasAssignee ? "booked" : "open",
-      ...(hasAssignee ? { assignedTo: form.assignedTo.trim() } : {}),
+      status: "open",
+      assignedTo: undefined,
+      releaseRequestedBy: undefined,
+      pendingClaimBy: undefined,
+      releaseStatus: "none",
     };
 
     setShifts((prev) => [...prev, newShift]);
-    setForm(initialFormState);
-    setFeedback(`Uusi vuoro "${newShift.title}" (${newShift.city}) lisättiin.`);
+    setForm(createEmptyForm());
+    setFormMessage("Uusi vuoro lisätty.");
   };
 
-  const handleReleaseShift = (shiftId: number) => {
-    setError(null);
-    const target = shifts.find((s) => s.id === shiftId);
-
+  const handleCancelShift = (shiftId: number) => {
     setShifts((prev) =>
-      prev.map((shift) => {
-        if (shift.id !== shiftId) return shift;
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        const { assignedTo: _removed, ...rest } = shift;
-        return {
-          ...rest,
-          status: "open",
-        };
-      })
+      prev.map((shift) =>
+        shift.id === shiftId
+          ? {
+              ...shift,
+              status: "cancelled",
+              releaseRequestedBy: undefined,
+              pendingClaimBy: undefined,
+              releaseStatus: "none",
+            }
+          : shift
+      )
     );
-
-    if (target) {
-      setFeedback(`Vuoro "${target.title}" merkittiin avoimeksi.`);
-    }
   };
 
-  const handleDeleteShift = (shiftId: number) => {
-    setError(null);
-    const target = shifts.find((s) => s.id === shiftId);
+  const renderShiftCard = (shift: Shift, isUrgent = false) => {
+    const assignee = shift.assignedTo
+      ? userById.get(shift.assignedTo)
+      : undefined;
+    const assigneeName = assignee?.name ?? shift.assignedTo ?? "Ei jaettu";
+    const assigneePhone = assignee ? getUserPhone(assignee) : undefined;
+    const isExpanded = expandedShiftIds.includes(shift.id);
 
-    setShifts((prev) => prev.filter((shift) => shift.id !== shiftId));
+    const requester = shift.releaseRequestedBy
+      ? userById.get(shift.releaseRequestedBy)
+      : undefined;
+    const claimer = shift.pendingClaimBy
+      ? userById.get(shift.pendingClaimBy)
+      : undefined;
 
-    if (target) {
-      setFeedback(`Vuoro "${target.title}" poistettiin.`);
-    }
-  };
+    return (
+      <div
+        key={shift.id}
+        className={`rounded-lg border p-4 transition-colors ${
+          isUrgent ? "border-rose-300 bg-rose-50/40" : "border-slate-200"
+        }`}
+      >
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-semibold text-slate-900">
+                {shift.title}
+              </span>
+              {isUrgent && (
+                <span className="rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-semibold text-rose-800">
+                  Alkaa alle 48 h · Ei tekijää
+                </span>
+              )}
+              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
+                {shift.status === "open" ? "Vapaa" : "Vahvistettu"}
+              </span>
+              {shift.releaseStatus !== "none" && (
+                <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-800">
+                  {shift.releaseStatus === "pending_release"
+                    ? "Vapautuspyyntö"
+                    : "Otopyyntö odottaa"}
+                </span>
+              )}
+            </div>
 
-  const filteredShifts = shifts
-    .filter((shift) =>
-      statusFilter === "all" ? true : shift.status === statusFilter
-    )
-    .sort((a, b) =>
-      `${a.date} ${a.startTime}`.localeCompare(`${b.date} ${b.startTime}`)
+            <p className="mt-1 text-sm text-slate-600">
+              {shift.date} · {shift.startTime}–{shift.endTime} · {shift.city}
+            </p>
+            <p className="text-xs text-slate-500">
+              Asiakas: {shift.customer} · Tekijä: {assigneeName}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            <button
+              type="button"
+              onClick={() => toggleExpanded(shift.id)}
+              aria-expanded={isExpanded}
+              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+            >
+              {isExpanded ? "Piilota tiedot" : "Näytä tiedot"}
+            </button>
+
+            {shift.status !== "cancelled" && (
+              <button
+                type="button"
+                onClick={() => handleCancelShift(shift.id)}
+                className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100 cursor-pointer"
+              >
+                Peruuta vuoro
+              </button>
+            )}
+          </div>
+        </div>
+
+        {isExpanded && (
+          <div className="mt-4 grid gap-4 border-t border-slate-100 pt-4 text-xs text-slate-700 sm:grid-cols-2">
+            <div className="rounded-lg bg-slate-50 p-3.5">
+              <h3 className="mb-2 font-semibold text-slate-900">
+                Kohteen ja vuoron tiedot
+              </h3>
+              <dl className="space-y-1">
+                <div>
+                  <dt className="inline font-medium text-slate-500">
+                    Vuoro-ID:{" "}
+                  </dt>
+                  <dd className="inline">#{shift.id}</dd>
+                </div>
+                <div>
+                  <dt className="inline font-medium text-slate-500">
+                    Asiakas:{" "}
+                  </dt>
+                  <dd className="inline">{shift.customer}</dd>
+                </div>
+                <div>
+                  <dt className="inline font-medium text-slate-500">
+                    Osoite:{" "}
+                  </dt>
+                  <dd className="inline">
+                    {shift.address}, {shift.zipcode} {shift.city}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="inline font-medium text-slate-500">
+                    Ajankohta:{" "}
+                  </dt>
+                  <dd className="inline">
+                    {shift.date} klo {shift.startTime}–{shift.endTime}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+
+            <div className="rounded-lg bg-slate-50 p-3.5">
+              <h3 className="mb-2 font-semibold text-slate-900">
+                Tekijän tiedot
+              </h3>
+              {assignee ? (
+                <dl className="space-y-1">
+                  <div>
+                    <dt className="inline font-medium text-slate-500">
+                      Nimi:{" "}
+                    </dt>
+                    <dd className="inline">{assignee.name}</dd>
+                  </div>
+                  <div>
+                    <dt className="inline font-medium text-slate-500">
+                      Sähköposti:{" "}
+                    </dt>
+                    <dd className="inline">{assignee.email}</dd>
+                  </div>
+                  <div>
+                    <dt className="inline font-medium text-slate-500">
+                      Puhelinnumero:{" "}
+                    </dt>
+                    <dd className="inline">
+                      {assigneePhone ?? "Ei puhelinnumeroa"}
+                    </dd>
+                  </div>
+                </dl>
+              ) : (
+                <p className="text-slate-500">
+                  Vuorolla ei ole tällä hetkellä määrättyä tekijää.
+                </p>
+              )}
+
+              {(requester || claimer) && (
+                <div className="mt-3 border-t border-slate-200 pt-2.5 text-slate-600">
+                  {requester && (
+                    <p>
+                      Vapautusta pyysi: <strong>{requester.name}</strong> (
+                      {requester.email})
+                    </p>
+                  )}
+                  {claimer && (
+                    <p className="mt-0.5">
+                      Ottopyyntö: <strong>{claimer.name}</strong> (
+                      {claimer.email})
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
     );
+  };
 
   return (
-    <section className="w-full max-w-5xl space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-slate-200 pb-4">
+    <section className="mx-auto w-full max-w-5xl px-4 py-6">
+      <div className="mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <h2 className="text-xl font-bold tracking-tight text-slate-900">
-            Työnjohto – Vuorojen hallinta
-          </h2>
-          <p className="mt-1 text-sm text-slate-600">
-            Luo uusia siivousvuoroja, seuraa varauksia ja vapauta tai poista vuoroja.
+          <h1 className="text-2xl font-bold text-slate-900">Vuorohallinta</h1>
+          <p className="text-sm text-slate-600">
+            Käsittele vapautus- ja otopyynnöt, luo uusia vuoroja ja seuraa tilanteita.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
-            Vuoroja yhteensä: {shifts.length}
-          </span>
-          {onResetShifts && (
-            <button
-              type="button"
-              onClick={() => {
-                onResetShifts();
-                setFeedback("Oletusvuorot palautettiin.");
-              }}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50"
-            >
-              Palauta oletukset
-            </button>
-          )}
-        </div>
-      </div>
-
-      {error && (
-        <div
-          role="alert"
-          className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
-        >
-          {error}
-        </div>
-      )}
-
-      {feedback && (
-        <div
-          role="status"
-          className="flex items-center justify-between gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900"
-        >
-          <span>{feedback}</span>
+        {onResetShifts && (
           <button
             type="button"
-            onClick={() => setFeedback(null)}
-            className="text-xs font-semibold text-emerald-700 hover:underline"
+            onClick={onResetShifts}
+            className="self-start rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer sm:self-auto"
           >
-            Piilota
+            Nollaa demo
           </button>
-        </div>
-      )}
+        )}
+      </div>
 
-      {/* Uuden vuoron luontilomake */}
-      <form
-        onSubmit={handleCreateShift}
-        className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
-      >
-        <h3 className="text-base font-semibold text-slate-900">Luo uusi vuoro</h3>
+      {/* 1. Vapautus- ja otopyyntöjen hyväksyntä */}
+      <PendingRequestsSection
+        shifts={shifts}
+        setShifts={setShifts}
+        users={users}
+      />
 
-        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <label className="flex flex-col gap-1 text-xs font-medium text-slate-700">
-            <span>Vuoron otsikko</span>
+      {/* 2. Uuden vuoron lisäyslomake */}
+      <div className="mb-8 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h2 className="mb-4 text-lg font-bold text-slate-900">
+          Lisää uusi vuoro
+        </h2>
+
+        <form
+          onSubmit={handleCreateShift}
+          className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+        >
+          <div>
+            <label className="mb-1 block text-xs font-medium text-slate-700">
+              Vuoron otsikko
+            </label>
             <input
               type="text"
+              required
               value={form.title}
-              onChange={(e) =>
-                setForm((prev) => ({ ...prev, title: e.target.value }))
-              }
-              placeholder="Esim. Toimistosiivous – Pasila"
-              required
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
+              onChange={(e) => handleChange("title", e.target.value)}
+              placeholder="Esim. Kotisiivous"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
             />
-          </label>
+          </div>
 
-          <label className="flex flex-col gap-1 text-xs font-medium text-slate-700">
-            <span>Asiakas</span>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-slate-700">
+              Asiakas
+            </label>
             <input
               type="text"
+              required
               value={form.customer}
-              onChange={(e) =>
-                setForm((prev) => ({ ...prev, customer: e.target.value }))
-              }
-              placeholder="Esim. Oy Pasilan Talo"
-              required
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
+              onChange={(e) => handleChange("customer", e.target.value)}
+              placeholder="Asiakkaan nimi"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
             />
-          </label>
+          </div>
 
-          <label className="flex flex-col gap-1 text-xs font-medium text-slate-700">
-            <span>Katuosoite</span>
-            <input
-              type="text"
-              value={form.address}
-              onChange={(e) =>
-                setForm((prev) => ({ ...prev, address: e.target.value }))
-              }
-              placeholder="Esim. Ratapihantie 9"
-              required
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
-            />
-          </label>
-
-          <label className="flex flex-col gap-1 text-xs font-medium text-slate-700">
-            <span>Kaupunki</span>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-slate-700">
+              Kaupunki
+            </label>
             <select
               value={form.city}
-              onChange={(e) =>
-                setForm((prev) => ({ ...prev, city: e.target.value as City }))
-              }
-              required
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+              onChange={(e) => handleChange("city", e.target.value)}
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
             >
               {CITIES.map((city) => (
                 <option key={city} value={city}>
@@ -261,181 +419,154 @@ const Admin = ({
                 </option>
               ))}
             </select>
-          </label>
+          </div>
 
-          <label className="flex flex-col gap-1 text-xs font-medium text-slate-700">
-            <span>Postinumero</span>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-slate-700">
+              Katuosoite
+            </label>
             <input
               type="text"
-              value={form.zipcode}
-              onChange={(e) =>
-                setForm((prev) => ({ ...prev, zipcode: e.target.value }))
-              }
-              placeholder="Esim. 00520"
               required
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
+              value={form.address}
+              onChange={(e) => handleChange("address", e.target.value)}
+              placeholder="Esim. Mannerheimintie 10"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
             />
-          </label>
+          </div>
 
-          <label className="flex flex-col gap-1 text-xs font-medium text-slate-700">
-            <span>Päivämäärä</span>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-slate-700">
+              Postinumero
+            </label>
+            <input
+              type="text"
+              required
+              value={form.zipcode}
+              onChange={(e) => handleChange("zipcode", e.target.value)}
+              placeholder="00100"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-medium text-slate-700">
+              Päivämäärä
+            </label>
             <input
               type="date"
-              value={form.date}
-              onChange={(e) =>
-                setForm((prev) => ({ ...prev, date: e.target.value }))
-              }
               required
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
+              value={form.date}
+              onChange={(e) => handleChange("date", e.target.value)}
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
             />
-          </label>
-
-          <div className="grid grid-cols-2 gap-2">
-            <label className="flex flex-col gap-1 text-xs font-medium text-slate-700">
-              <span>Alkaa</span>
-              <input
-                type="time"
-                value={form.startTime}
-                onChange={(e) =>
-                  setForm((prev) => ({ ...prev, startTime: e.target.value }))
-                }
-                required
-                className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
-              />
-            </label>
-
-            <label className="flex flex-col gap-1 text-xs font-medium text-slate-700">
-              <span>Päättyy</span>
-              <input
-                type="time"
-                value={form.endTime}
-                onChange={(e) =>
-                  setForm((prev) => ({ ...prev, endTime: e.target.value }))
-                }
-                required
-                className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
-              />
-            </label>
           </div>
 
-          <label className="flex flex-col gap-1 text-xs font-medium text-slate-700">
-            <span>Osoita työntekijälle (valinnainen)</span>
-            <select
-              value={form.assignedTo}
-              onChange={(e) =>
-                setForm((prev) => ({ ...prev, assignedTo: e.target.value }))
-              }
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+          <div>
+            <label className="mb-1 block text-xs font-medium text-slate-700">
+              Alkuaika
+            </label>
+            <input
+              type="time"
+              required
+              value={form.startTime}
+              onChange={(e) => handleChange("startTime", e.target.value)}
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-medium text-slate-700">
+              Loppuaika
+            </label>
+            <input
+              type="time"
+              required
+              value={form.endTime}
+              onChange={(e) => handleChange("endTime", e.target.value)}
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
+            />
+          </div>
+
+          <div className="flex items-end">
+            <button
+              type="submit"
+              className="w-full rounded-lg bg-(--accent-color) px-4 py-2 text-sm font-semibold text-white hover:bg-(--focus-color) cursor-pointer"
             >
-              <option value="">Jätä avoimeksi</option>
-              {users.map((u) => (
-                <option key={u.id} value={u.id}>
-                  {u.name} ({u.id})
-                </option>
-              ))}
-            </select>
+              Lisää vuoro
+            </button>
+          </div>
+        </form>
+
+        {formMessage && (
+          <p className="mt-3 text-xs font-medium text-emerald-700">
+            {formMessage}
+          </p>
+        )}
+      </div>
+
+      {/* 3. Vapaat vuorot + 48 h suodatintäppä */}
+      <div className="mb-8 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+          <div>
+            <h2 className="text-lg font-bold text-slate-900">
+              Vapaat vuorot ({displayedOpenShifts.length})
+            </h2>
+            <p className="text-xs text-slate-600">
+              Vuorot, joille ei ole vielä vahvistettu tekijää.
+            </p>
+          </div>
+
+          <label className="inline-flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-900 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={onlyUrgent48h}
+              onChange={(e) => setOnlyUrgent48h(e.target.checked)}
+              className="h-4 w-4 rounded border-rose-300 text-rose-600 focus:ring-rose-500"
+            />
+            <span>
+              Vain alle 48 h sisällä alkavat ilman tekijää (
+              {urgentUnassignedShifts.length})
+            </span>
           </label>
         </div>
 
-        <div className="mt-4 flex justify-end">
-          <button
-            type="submit"
-            className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-500 focus:ring-offset-2"
-          >
-            Lisää vuoro
-          </button>
-        </div>
-      </form>
-
-      {/* Kaikkien vuorojen hallintalista */}
-      <div className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-base font-semibold text-slate-900">
-            Kaikki vuorot ({filteredShifts.length})
-          </h3>
-
-          <div className="flex items-center gap-1.5">
-            {(
-              [
-                { key: "all", label: "Kaikki" },
-                { key: "open", label: "Avoimet" },
-                { key: "booked", label: "Varatut" },
-                { key: "cancelled", label: "Perutut" },
-              ] as const
-            ).map((tab) => (
-              <button
-                key={tab.key}
-                type="button"
-                onClick={() => setStatusFilter(tab.key)}
-                className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
-                  statusFilter === tab.key
-                    ? "bg-slate-900 text-white"
-                    : "bg-white text-slate-700 border border-slate-200 hover:bg-slate-50"
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {filteredShifts.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-600">
-            Valitulla rajauksella ei ole vuoroja.
-          </div>
+        {displayedOpenShifts.length === 0 ? (
+          <p className="rounded-lg bg-slate-50 p-4 text-sm text-slate-600">
+            {onlyUrgent48h
+              ? "Ei alle 48 tunnin sisällä alkavia vuoroja ilman tekijää."
+              : "Ei vapaita vuoroja."}
+          </p>
         ) : (
           <div className="space-y-3">
-            {filteredShifts.map((shift) => (
-              <article
-                key={shift.id}
-                className="flex flex-col justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center"
-              >
-                <div className="space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h4 className="text-sm font-semibold text-slate-900">
-                      {shift.title}
-                    </h4>
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                        shift.status === "open"
-                          ? "bg-emerald-100 text-emerald-800"
-                          : shift.status === "booked"
-                            ? "bg-amber-100 text-amber-800"
-                            : "bg-slate-200 text-slate-700"
-                      }`}
-                    >
-                      {shift.status}
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-600">
-                    {shift.customer} · {shift.address}, {shift.zipcode} {shift.city}
-                  </p>
-                  <p className="text-xs font-medium text-slate-800">
-                    {shift.date} · {shift.startTime}–{shift.endTime} · Tekijä:{" "}
-                    {getUserName(shift.assignedTo)}
-                  </p>
-                </div>
+            {displayedOpenShifts.map((shift) => {
+              const isUrgent = urgentUnassignedShifts.some(
+                (u) => u.id === shift.id
+              );
+              return renderShiftCard(shift, isUrgent);
+            })}
+          </div>
+        )}
+      </div>
 
-                <div className="flex shrink-0 items-center gap-2">
-                  {shift.assignedTo || shift.status !== "open" ? (
-                    <button
-                      type="button"
-                      onClick={() => handleReleaseShift(shift.id)}
-                      className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 transition-colors hover:bg-slate-50"
-                    >
-                      Avaa vuoro
-                    </button>
-                  ) : null}
-                  <button
-                    type="button"
-                    onClick={() => handleDeleteShift(shift.id)}
-                    className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-100"
-                  >
-                    Poista
-                  </button>
-                </div>
-              </article>
-            ))}
+      {/* 4. Vahvistetut tulevat vuorot */}
+      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="mb-4">
+          <h2 className="text-lg font-bold text-slate-900">
+            Vahvistetut tulevat vuorot ({confirmedUpcomingShifts.length})
+          </h2>
+          <p className="text-xs text-slate-600">
+            Tulevat vuorot, joille on kiinnitetty tekijä.
+          </p>
+        </div>
+
+        {confirmedUpcomingShifts.length === 0 ? (
+          <p className="rounded-lg bg-slate-50 p-4 text-sm text-slate-600">
+            Ei vahvistettuja tulevia vuoroja.
+          </p>
+        ) : (
+          <div className="space-y-3">
+            {confirmedUpcomingShifts.map((shift) => renderShiftCard(shift))}
           </div>
         )}
       </div>
