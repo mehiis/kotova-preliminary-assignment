@@ -95,7 +95,7 @@ const Shifts = ({ shifts, setShifts, currentEmployeeId }: ShiftsProps) => {
       setFeedback({
         type: "error",
         message:
-          "Vuoro on päällekkäinen olemassa olevan vuorosi kanssa. Otopyyntöä ei voitu tehdä.",
+          "Vuoro on päällekkäinen olemassa olevan vuorosi kanssa. Vuoronvaihtoa ei voitu tehdä.",
       });
       return;
     }
@@ -109,7 +109,7 @@ const Shifts = ({ shifts, setShifts, currentEmployeeId }: ShiftsProps) => {
     setFeedback({
       type: "info",
       message:
-        "Otopyyntö lähetetty. Vuoro siirtyy uudelle työntekijälle, kun esihenkilö hyväksyy vapautuksen ja oton.",
+        "Vuoronvaihto suoritettu. Vuoro siirtyy, kun esihenkilö hyväksyy vaihdon.",
     });
   };
 
@@ -119,10 +119,10 @@ const Shifts = ({ shifts, setShifts, currentEmployeeId }: ShiftsProps) => {
         <div className="mx-auto xl:w-4xl xl:w-max-4xl xl:flex justify-between sm:items-center px-5 xl:px-0">
         <div>
           <h1 className="text-2xl font-bold text-white">
-            Avoimet vuorot
+            Vapaat työvuorot
           </h1>
           <p className="text-sm text-white">
-            Pyydä avointa vuoroa, vuoro hyväksytään esihenkilön johdosta.
+            Varaa vapaana olevia työvuoroja, vuoron varaus hyväksytään esihenkilön johdosta.
           </p>
         </div>
 
@@ -181,7 +181,7 @@ const Shifts = ({ shifts, setShifts, currentEmployeeId }: ShiftsProps) => {
                     </h2>
                     {isReleasable ? (
                       <span className="bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-800">
-                        Vapautusjonossa
+                        Vuoronvaihto
                       </span>
                     ) : (
                       <>
@@ -224,7 +224,7 @@ const Shifts = ({ shifts, setShifts, currentEmployeeId }: ShiftsProps) => {
                         onClick={() => handleClaimReleasableShift(shift)}
                         className=" bg-(--accent-color) px-4 py-2 text-xs font-semibold text-white hover:bg-(--focus-color) cursor-pointer"
                       >
-                        Ota vapautettava vuoro
+                        Varaa vuoronvaihto
                       </button>
                     )
                   ) : alreadyRequestedOpen ? (
