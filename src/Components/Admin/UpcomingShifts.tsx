@@ -30,7 +30,7 @@ const UpcomingShifts = ({
   }, [shifts, nowMs]);
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div className="border border-slate-100 bg-white p-5 shadow-sm">
       <div className="mb-4">
         <h2 className="text-lg font-bold text-slate-900">
           Vahvistetut tulevat vuorot ({confirmedUpcomingShifts.length})
@@ -41,7 +41,7 @@ const UpcomingShifts = ({
       </div>
 
       {confirmedUpcomingShifts.length === 0 ? (
-        <p className="rounded-lg bg-slate-50 p-4 text-sm text-slate-600">
+        <p className="bg-slate-50 p-4 text-sm text-slate-600">
           Ei vahvistettuja tulevia vuoroja.
         </p>
       ) : (
@@ -54,7 +54,7 @@ const UpcomingShifts = ({
             return (
               <div
                 key={shift.id}
-                className="rounded-lg border border-slate-200 p-4"
+                className="nborder border-slate-100 p-4"
               >
                 <div className="font-semibold text-slate-900">{shift.title}</div>
                 <p className="mt-1 text-sm text-slate-600">

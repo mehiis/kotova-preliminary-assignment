@@ -40,18 +40,18 @@ const AdminShiftCard = ({
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-semibold text-slate-900">{shift.title}</span>
             {isUrgent && (
-              <span className="rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-semibold text-rose-800">
+              <span className=" bg-rose-100 px-2.5 py-0.5 text-xs font-semibold text-rose-800">
                 Alkaa alle 48 h · Ei tekijää
               </span>
             )}
-            <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
+            <span className=" bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
               {shift.status === "open" ? "Vapaa" : "Vahvistettu"}
             </span>
             {shift.releaseStatus !== "none" && (
-              <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-800">
+              <span className=" bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-800">
                 {shift.releaseStatus === "pending_release"
-                  ? "Vapautuspyyntö"
-                  : "Otopyyntö odottaa"}
+                  ? "Työntekijä on pyytänyt vuoronvapautusta"
+                  : "Vuoronvaihto odottaa hyväksyntää"}
               </span>
             )}
           </div>
@@ -139,7 +139,7 @@ const AdminShiftCard = ({
                 )}
                 {claimer && (
                   <p className="mt-0.5">
-                    Ottopyyntö: <strong>{claimer.name}</strong> (
+                    Vuoron tekee: <strong>{claimer.name}</strong> (
                     {claimer.email})
                   </p>
                 )}

@@ -94,7 +94,7 @@ const PendingRequestsSection = ({
           Odottavat pyynnöt ({totalCount})
         </h2>
         <p className="text-xs text-slate-600">
-          Hyväksy avoimen vuoron pyytäjä (useista pyynnöistä) sekä käsittele vapautus- ja otopyynnöt.
+          Hyväksy avoimen vuoron pyytäjä sekä käsittele vapautus- ja otopyynnöt.
         </p>
       </div>
 
@@ -118,8 +118,8 @@ const PendingRequestsSection = ({
                       <span className="font-semibold text-slate-900">
                         {shift.title}
                       </span>
-                      <span className="rounded-full bg-sky-100 px-2.5 py-0.5 text-xs font-medium text-sky-900">
-                        Hakijoita ({requesters.length})
+                      <span className="bg-sky-100 px-2.5 py-0.5 text-xs font-medium text-sky-900">
+                        Hakijoita ({requesters.length} kpl)
                       </span>
                     </div>
                     <p className="mt-1 text-sm text-slate-600">
@@ -138,6 +138,7 @@ const PendingRequestsSection = ({
                 </div>
 
                 <div className="mt-3 flex flex-wrap gap-2 border-t border-sky-100 pt-3">
+                <p className="mt-1 text-sm">Valitse työntekijä:</p>
                   {requesters.map((empId) => {
                     const name = userNameById.get(empId) ?? empId;
                     return (
@@ -145,9 +146,9 @@ const PendingRequestsSection = ({
                         key={empId}
                         type="button"
                         onClick={() => handleApproveOpenClaim(shift.id, empId)}
-                        className="text-white self-start border border-emerald-300 bg-emerald-500 px-3 py-1.5 text-xs font-semibold hover:bg-emerald-600 cursor-pointer sm:self-auto"
+                        className="text-white self-start border border-blue-950 bg-(--accent-color) px-3 py-1.5 text-xs font-semibold hover:bg-(--focus-color) cursor-pointer sm:self-auto"
                       >
-                        Hyväksy: {name}
+                        {name}
                       </button>
                     );
                   })}
@@ -178,26 +179,26 @@ const PendingRequestsSection = ({
                       {shift.title}
                     </span>
                     {isClaimApproval ? (
-                      <span className="rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-medium text-indigo-800">
-                        Odottaa oton ja vapautuksen hyväksyntää
+                      <span className=" bg-indigo-100 px-2.5 py-0.5 text-xs font-medium text-indigo-800">
+                        Odottaa vuoronvaihdon hyväksyntää
                       </span>
                     ) : (
-                      <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-800">
+                      <span className=" bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-800">
                         Vapautuspyyntö
                       </span>
                     )}
                   </div>
 
-                  <p className="mt-1 text-sm text-slate-600">
+                  <p className="mt-3 text-sm text-slate-600">
                     {shift.date} · {shift.startTime}–{shift.endTime} ·{" "}
                     {shift.city}
                   </p>
-                  <p className="mt-1 text-xs text-slate-600">
+                  <p className="text-xs text-slate-600 mt-3">
                     Vapautusta pyysi: <strong>{requesterName}</strong>
                     {claimerName && (
                       <>
                         {" "}
-                        · Vuoron ottaja: <strong>{claimerName}</strong>
+                        · <br/>Vuoron tekee: <strong>{claimerName}</strong>
                       </>
                     )}
                   </p>

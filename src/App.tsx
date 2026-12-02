@@ -26,7 +26,7 @@ const ManagerRoute = ({ children }: ManagerRouteProps) => {
 
   if (currentUser.role.toLowerCase() !== "manager") {
     return (
-      <section className="w-full max-w-xl rounded-xl border border-amber-200 bg-white p-6 text-center shadow-sm">
+      <section className="w-full max-w-xl border border-blue-200 bg-white p-6 text-center shadow-sm m-auto my-15">
         <h2 className="text-lg font-bold text-slate-900">
           Ei käyttöoikeutta työnjohdon näkymään
         </h2>
@@ -37,9 +37,9 @@ const ManagerRoute = ({ children }: ManagerRouteProps) => {
         <div className="mt-5">
           <Link
             to="/"
-            className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
+            className="rounded-lg bg-(--accent-color) px-4 py-2 text-sm font-semibold text-white hover:bg-(--focus-color)"
           >
-            Palaa avoimiin vuoroihin
+            Palaa etusivulle
           </Link>
         </div>
       </section>

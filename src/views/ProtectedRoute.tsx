@@ -28,7 +28,7 @@ const ProtectedRoute = ({
     }
 
     return (
-      <section className="w-full max-w-xl rounded-xl border border-amber-200 bg-white p-6 text-center shadow-sm">
+      <section className="mx-auto xL:w-4xl w-max-4xl">
         <span className="inline-flex rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">
           Rajoitettu näkymä
         </span>
@@ -43,9 +43,9 @@ const ProtectedRoute = ({
         <div className="mt-5 flex justify-center gap-3">
           <Link
             to="/"
-            className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
+            className="rounded bg-(--accent-color) px-4 py-2 text-sm font-semibold text-white hover:bg-(--focus-color)"
           >
-            Palaa avoimiin vuoroihin
+            Palaa etusivulle
           </Link>
         </div>
 
