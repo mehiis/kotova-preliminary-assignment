@@ -6,7 +6,7 @@ import {
   claimReleasedShift,
   hasOverlappingShift,
   requestOpenShift,
-} from "../utils/shiftWorkFlow";
+} from "../utils/shiftWorkflow";
 
 interface ShiftsProps {
   shifts: Shift[];

@@ -6,7 +6,7 @@ import {
   approveReleaseRequest,
   rejectAllOpenShiftClaims,
   rejectReleaseRequest,
-} from "../utils/shiftWorkFlow";
+} from "../utils/shiftWorkflow";
 
 interface PendingRequestsSectionProps {
   shifts: Shift[];

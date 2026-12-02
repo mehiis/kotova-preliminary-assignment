@@ -3,7 +3,7 @@ import type { Shift } from "../types/shift";
 import {
   cancelShiftReleaseRequest,
   requestShiftRelease,
-} from "../utils/shiftWorkFlow";
+} from "../utils/shiftWorkflow";
 
 interface MyPageProps {
   shifts: Shift[];
