@@ -110,7 +110,7 @@ const Admin = ({ shifts, setShifts, users, onResetShifts }: AdminProps) => {
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Vuorohallinta</h1>
           <p className="text-sm text-slate-600">
-            Käsittele työntekijöiden vapautuksia ja vuoronvaihtoja, luo uusia vuoroja ja seuraa aktiivisia työvuoroja.
+            Käsittele työntekijöiden vuorojen vapautuksia ja vuoronvaihtoja, luo uusia vuoroja ja seuraa aktiivisia työvuoroja.
           </p>
         </div>
 
