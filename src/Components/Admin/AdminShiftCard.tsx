@@ -31,7 +31,7 @@ const AdminShiftCard = ({
 
   return (
     <div
-      className={`rounded-lg border p-4 ${
+      className={`border p-4 ${
         isUrgent ? "border-rose-300 bg-rose-50/40" : "border-slate-200"
       }`}
     >
@@ -41,7 +41,7 @@ const AdminShiftCard = ({
             <span className="font-semibold text-slate-900">{shift.title}</span>
             {isUrgent && (
               <span className=" bg-rose-100 px-2.5 py-0.5 text-xs font-semibold text-rose-800">
-                Alkaa alle 48 h · Ei tekijää
+                Alkaa alle 48 h - Ei tekijää
               </span>
             )}
             <span className=" bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
@@ -125,7 +125,7 @@ const AdminShiftCard = ({
               </>
             ) : (
               <p className="text-slate-500">
-                Vuorolla ei ole tällä hetkellä määrättyä tekijää.
+                Vuorolla ei ole tällä hetkellä määrättyä työntekijää.
               </p>
             )}
 
