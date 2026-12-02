@@ -1,5 +1,5 @@
 import { type ReactNode } from "react";
-import { BrowserRouter, Routes, Route, Navigate, Link } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import Layout from "./Layout";
 import Shifts from "./views/Shifts";
@@ -20,30 +20,8 @@ interface ManagerRouteProps {
 const ManagerRoute = ({ children }: ManagerRouteProps) => {
   const { currentUser } = useAuth();
 
-  if (!currentUser) {
+  if (!currentUser || currentUser.role.toLowerCase() !== "manager") {
     return <Navigate to="/" replace />;
-  }
-
-  if (currentUser.role.toLowerCase() !== "manager") {
-    return (
-      <section className="w-full max-w-xl border border-blue-200 bg-white p-6 text-center shadow-sm m-auto my-15">
-        <h2 className="text-lg font-bold text-slate-900">
-          Ei käyttöoikeutta työnjohdon näkymään
-        </h2>
-        <p className="mt-2 text-sm text-slate-600">
-          Nykyinen käyttäjä: <strong>{currentUser.name}</strong> · rooli:{" "}
-          <code>{currentUser.role}</code>
-        </p>
-        <div className="mt-5">
-          <Link
-            to="/"
-            className="rounded-lg bg-(--accent-color) px-4 py-2 text-sm font-semibold text-white hover:bg-(--focus-color)"
-          >
-            Palaa etusivulle
-          </Link>
-        </div>
-      </section>
-    );
   }
 
   return <>{children}</>;

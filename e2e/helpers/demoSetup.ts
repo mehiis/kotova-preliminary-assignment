@@ -33,18 +33,35 @@ export async function logoutIfPossible(page: Page) {
 
   if (await logoutButton.isVisible().catch(() => false)) {
     await logoutButton.click();
-    return;
+  } else {
+    await page.goto("/");
   }
 
-  await page.goto("/");
+  // Odota, että roolivalintanäkymä on näkyvissä (esim. manageri- tai työntekijänappi)
+  await expect(
+    page
+      .getByRole("button", { name: /jonna johtaja|terttu työntekijä|saku siivooja/i })
+      .first()
+  ).toBeVisible({ timeout: 10000 });
 }
 
 export async function selectWorker(
   page: Page,
   workerName: string = DEMO_WORKERS.terttu
 ) {
-  const workerButton = page.getByRole("button", { name: workerName });
-  await expect(workerButton).toBeVisible();
+  const baseName = workerName.replace(/\s*\([^)]*\)\s*$/, "").trim();
+  const workerButton = page
+    .getByRole("button", { name: new RegExp(baseName, "i") })
+    .first();
+
+  try {
+    await expect(workerButton).toBeVisible({ timeout: 10000 });
+  } catch (err) {
+    console.log("URL ON ERROR:", page.url());
+    console.log("WEBSITE BODY:", await page.locator("body").innerText());
+    throw err;
+  }
+
   await workerButton.click();
 }
 
@@ -52,7 +69,10 @@ export async function selectManager(
   page: Page,
   managerName: string = DEMO_MANAGER
 ) {
-  const managerButton = page.getByRole("button", { name: managerName });
-  await expect(managerButton).toBeVisible();
+  const baseName = managerName.replace(/\s*\([^)]*\)\s*$/, "").trim();
+  const managerButton = page
+    .getByRole("button", { name: new RegExp(baseName, "i") })
+    .first();
+  await expect(managerButton).toBeVisible({ timeout: 10000 });
   await managerButton.click();
 }

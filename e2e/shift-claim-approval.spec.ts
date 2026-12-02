@@ -8,8 +8,8 @@ import {
   DEMO_MANAGER,
 } from "./helpers/demoSetup";
 
-test.describe("Vuoron varaaminen ja hyväksyntä", () => {
-  test("työntekijä varaa vuoron, manager hyväksyy sen ja vuoro näkyy /my-page-sivulla", async ({
+test.describe("Reserving a shift and manager accepts it", () => {
+  test("Employee reserves a shift and manager accepts it.", async ({
     page,
   }) => {
     const workerName = DEMO_WORKERS.terttu;

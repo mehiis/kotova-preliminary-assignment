@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("Is website working?", () => {
-  test("lataa etusivun ja säilyttää reitin sivun päivityksessä", async ({
+  test("Navigates from root to my-page and checks body.", async ({
     page,
   }) => {
     await page.goto("/");
