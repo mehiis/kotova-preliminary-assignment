@@ -47,7 +47,7 @@ const NavBar = () => {
         >
           {menuOpen ? (
             <svg
-              className="h-6 w-6"
+              className="h-9 w-9"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -61,7 +61,7 @@ const NavBar = () => {
             </svg>
           ) : (
             <svg
-              className="h-6 w-6"
+              className="h-9 w-9"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -81,14 +81,14 @@ const NavBar = () => {
         <nav className="hidden md:flex items-center">
           <ul className="flex items-center gap-10">
             <li>
-              <Link to="/" className="py-1 text-xl">
+              <Link to="/" className="py-1 text-xl hover:underline">
                 Etusivu
               </Link>
             </li>
 
             {currentUser?.role === "worker" && (
               <li>
-                <Link to="/my-page" className="py-1 text-xl">
+                <Link to="/my-page" className="py-1 text-xl hover:underline">
                   Omat vuorot
                 </Link>
               </li>
@@ -96,7 +96,7 @@ const NavBar = () => {
 
             {currentUser?.role === "manager" && (
               <li>
-                <Link to="/admin" className="py-1 text-xl">
+                <Link to="/admin" className="py-1 text-xl hover:underline">
                   Vuorohallinta
                 </Link>
               </li>
@@ -105,7 +105,7 @@ const NavBar = () => {
             <li>
             <button
               type="button"
-              className="py-1 text-xl cursor-pointer"
+              className="py-1 text-xl cursor-pointer hover:underline"
               onClick={handleLogout}
             >
               Kirjaudu ulos

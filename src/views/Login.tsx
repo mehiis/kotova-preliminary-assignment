@@ -49,7 +49,7 @@ const Login = ({
         Kotova – Vuoronhallinta ( Minidemo )
       </h1>
       <p className="mt-1 text-sm text-slate-600">
-        Kirjaudu sisään jatkaaksesi vuoroihin.
+        Kirjaudu sisään jatkaaksesi portaaliin.
       </p>
     </div>
 
@@ -68,7 +68,7 @@ const Login = ({
                   setError(null);
                   onQuickSwitch(u.id);
                 }}
-                className="rounded-md border px-3 py-1.5 text-xs font-medium transition-colors text-(--primary-color) bg-(--accent-color) hover:bg-(--focus-color)">
+                className="border px-3 py-1.5 text-xs font-medium transition-colors text-(--primary-color) bg-(--accent-color) hover:bg-(--focus-color) cursor-pointer">
                 {u.name} ({u.role})
               </button>
             ))}
@@ -83,7 +83,7 @@ const Login = ({
           onChange={(e) => setEmail(e.target.value)}
           placeholder="etunimi@Kotova.fi"
           required
-          className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
+          className="rounded-sm border border-slate-300 px-3 py-2 text-sm text-slate-900 cursor-pointer"
         />
         <input
           type="password"
@@ -91,11 +91,11 @@ const Login = ({
           onChange={(e) => setPassword(e.target.value)}
           placeholder="Salasana: 'demo123'"
           required
-          className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
+          className="rounded-sm border border-slate-300 px-3 py-2 text-sm text-slate-900 cursor-pointer"
         />
         <button
           type="submit"
-          className="rounded-lg bg-(--accent-color) px-4 py-2 text-sm font-semibold text-white hover:bg-(--focus-color)"
+          className="rounded-sm bg-(--accent-color) px-4 py-2 text-sm font-semibold text-white hover:bg-(--focus-color) cursor-pointer"
         >
           Kirjaudu
         </button>
