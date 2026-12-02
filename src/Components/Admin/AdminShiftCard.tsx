@@ -70,7 +70,7 @@ const AdminShiftCard = ({
             type="button"
             onClick={() => onToggleExpand(shift.id)}
             aria-expanded={isExpanded}
-            className="border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+            className="bg-(--accent-color) px-3 py-1.5 text-xs font-semibold text-white hover:bg-(--focus-color) cursor-pointer"
           >
             {isExpanded ? "Piilota tiedot" : "Näytä tiedot"}
           </button>
@@ -79,7 +79,7 @@ const AdminShiftCard = ({
             <button
               type="button"
               onClick={() => onCancelShift(shift.id)}
-              className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100 cursor-pointer"
+              className="border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100 cursor-pointer"
             >
               Peruuta vuoro
             </button>
@@ -89,7 +89,7 @@ const AdminShiftCard = ({
 
       {isExpanded && (
         <div className="mt-4 grid gap-4 border-t border-slate-100 pt-4 text-xs text-slate-700 sm:grid-cols-2">
-          <div className="rounded-lg bg-slate-50 p-3.5">
+          <div className="bg-slate-50 p-3.5">
             <h3 className="mb-2 font-semibold text-slate-900">
               Kohteen ja vuoron tiedot
             </h3>
@@ -106,7 +106,7 @@ const AdminShiftCard = ({
             </p>
           </div>
 
-          <div className="rounded-lg bg-slate-50 p-3.5">
+          <div className="bg-slate-50 p-3.5">
             <h3 className="mb-2 font-semibold text-slate-900">
               Tekijän tiedot
             </h3>
