@@ -122,7 +122,7 @@ const Shifts = ({ shifts, setShifts, currentEmployeeId }: ShiftsProps) => {
             Vapaat työvuorot
           </h1>
           <p className="text-sm text-white">
-            Varaa vapaana olevia työvuoroja, vuoron varaus hyväksytään esihenkilön johdosta.
+            Varaa vapaana olevia työvuoroja, vuorojen varaukset hyväksytään esihenkilön johdosta.
           </p>
         </div>
 
