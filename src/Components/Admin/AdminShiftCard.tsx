@@ -70,7 +70,7 @@ const AdminShiftCard = ({
             type="button"
             onClick={() => onToggleExpand(shift.id)}
             aria-expanded={isExpanded}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+            className="border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
           >
             {isExpanded ? "Piilota tiedot" : "Näytä tiedot"}
           </button>
