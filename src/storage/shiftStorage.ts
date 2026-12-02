@@ -18,7 +18,7 @@ export function writeShiftsToStorage(shifts: Shift[]): void {
   try {
     window.localStorage.setItem(SHIFTS_STORAGE_KEY, JSON.stringify(shifts));
   } catch {
-    // Ohitetaan kiintiö- tai tallennusrajoitukset demossa
+    // SKIP IN DEMO
   }
 }
 
@@ -26,6 +26,6 @@ export function clearShiftsStorage(): void {
   try {
     window.localStorage.removeItem(SHIFTS_STORAGE_KEY);
   } catch {
-    // Ohitetaan virheet demossa
+    // SKIP IN DEMO
   }
 }

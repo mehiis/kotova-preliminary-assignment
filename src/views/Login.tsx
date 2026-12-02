@@ -53,7 +53,7 @@ const Login = ({
       </p>
     </div>
 
-    <div className="w-full max-w-2xl rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div className="w-full max-w-2xl border border-slate-100 bg-white p-5 shadow-sm">
       <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 pb-3 justify-center">
 
         <label className="justify-center items-center gap-2 text-sm text-slate-600">

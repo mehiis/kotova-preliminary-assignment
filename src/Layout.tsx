@@ -7,11 +7,11 @@ const Layout = () => {
     <>
         <Nav/>
 
-        <main className="mx-auto flex min-h-screen w-full flex-col items-center caret-transparent">
+        <main className="mx-auto min-h-screen w-full flex-col items-center caret-transparent">
         <Outlet />
         </main>
 
-        <div className="bg-(--background-color) py-10 mt-5"/>
+        <div className="bg-(--background-color) py-10"/>
         <Footer/>
     </>
   )

@@ -18,7 +18,7 @@ export function ShiftCard({
 
   return (
     <article
-      className={`my-5 rounded-xl border p-5 transition-colors ${
+      className={`my-5 border p-5 transition-colors ${
         isAvailable
           ? "border-(--accent-color) bg-white shadow-sm"
           : "border-slate-200 bg-slate-50/80"
@@ -50,7 +50,7 @@ export function ShiftCard({
             type="button"
             disabled={disabled}
             onClick={() => onTakeShift(shift.id, currentEmployeeId)}
-            className="rounded-lg bg-(--accent-color) px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-(--focus-color) focus:outline-none focus:ring-2 focus:bg-(--accent-color) focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+            className="bg-(--accent-color) px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-(--focus-color) focus:outline-none focus:ring-2 focus:bg-(--accent-color) focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
           >   
             Ota vuoro
           </button>

@@ -1,12 +1,12 @@
 import { useMemo, type Dispatch, type SetStateAction } from "react";
-import type { Shift } from "../types/shift";
-import type { User } from "../types/user";
+import type { Shift } from "../../types/shift";
+import type { User } from "../../types/user";
 import {
   approveOpenShiftClaim,
   approveReleaseRequest,
   rejectAllOpenShiftClaims,
   rejectReleaseRequest,
-} from "../utils/shiftWorkflow";
+} from "../../utils/shiftWorkflow";
 
 interface PendingRequestsSectionProps {
   shifts: Shift[];
@@ -88,7 +88,7 @@ const PendingRequestsSection = ({
   const totalCount = releaseOrClaimShifts.length + openShiftRequests.length;
 
   return (
-    <div className="mb-8 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div className="mb-8 border border-slate-100 bg-white p-5 shadow-sm">
       <div className="mb-4">
         <h2 className="text-lg font-bold text-slate-900">
           Odottavat pyynnöt ({totalCount})
@@ -99,7 +99,7 @@ const PendingRequestsSection = ({
       </div>
 
       {totalCount === 0 ? (
-        <p className="rounded-lg bg-slate-50 p-4 text-sm text-slate-600">
+        <p className="bg-slate-50 p-4 text-sm text-slate-600">
           Ei odottavia pyyntöjä.
         </p>
       ) : (
@@ -110,7 +110,7 @@ const PendingRequestsSection = ({
             return (
               <div
                 key={`open-req-${shift.id}`}
-                className="rounded-lg border border-sky-200 bg-sky-50/40 p-4"
+                className=" border border-sky-200 bg-sky-50/40 p-4 h-35"
               >
                 <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
                   <div>
@@ -119,7 +119,7 @@ const PendingRequestsSection = ({
                         {shift.title}
                       </span>
                       <span className="rounded-full bg-sky-100 px-2.5 py-0.5 text-xs font-medium text-sky-900">
-                        Avoimen vuoron pyyntöjä ({requesters.length})
+                        Hakijoita ({requesters.length})
                       </span>
                     </div>
                     <p className="mt-1 text-sm text-slate-600">
@@ -131,7 +131,7 @@ const PendingRequestsSection = ({
                   <button
                     type="button"
                     onClick={() => handleRejectAllOpenClaims(shift.id)}
-                    className="self-start rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer sm:self-auto"
+                    className="text-red-900 self-start border border-red-300 bg-red-200 px-3 py-1.5 text-xs font-semibold hover:bg-red-400 cursor-pointer sm:self-auto"
                   >
                     Hylkää kaikki
                   </button>
@@ -145,7 +145,7 @@ const PendingRequestsSection = ({
                         key={empId}
                         type="button"
                         onClick={() => handleApproveOpenClaim(shift.id, empId)}
-                        className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 cursor-pointer"
+                        className="text-white self-start border border-emerald-300 bg-emerald-500 px-3 py-1.5 text-xs font-semibold hover:bg-emerald-600 cursor-pointer sm:self-auto"
                       >
                         Hyväksy: {name}
                       </button>
@@ -170,7 +170,7 @@ const PendingRequestsSection = ({
             return (
               <div
                 key={`rel-${shift.id}`}
-                className="flex flex-col justify-between gap-4 rounded-lg border border-slate-200 p-4 sm:flex-row sm:items-center"
+                className="flex flex-col justify-between gap-4 border border-slate-200 p-4 sm:flex-row sm:items-center h-35"
               >
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
@@ -207,7 +207,7 @@ const PendingRequestsSection = ({
                   <button
                     type="button"
                     onClick={() => handleApproveRelease(shift.id)}
-                    className="rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-700 cursor-pointer"
+                    className="text-white self-start border border-emerald-300 bg-emerald-500 px-3 py-1.5 text-xs font-semibold hover:bg-emerald-600 cursor-pointer sm:self-auto"
                   >
                     {isClaimApproval
                       ? "Hyväksy otto ja vapautus"
@@ -216,7 +216,7 @@ const PendingRequestsSection = ({
                   <button
                     type="button"
                     onClick={() => handleRejectRelease(shift.id)}
-                    className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                    className="text-red-900 self-start border border-red-300 bg-red-200 px-3 py-1.5 text-xs font-semibold hover:bg-red-400 cursor-pointer sm:self-auto"
                   >
                     Hylkää
                   </button>

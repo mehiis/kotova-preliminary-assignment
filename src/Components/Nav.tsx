@@ -31,7 +31,7 @@ const NavBar = () => {
           </svg>
         </Link>
 
-        {/* Mobiilin hampurilaisnappi */}
+        {/* MOBILE NAV */}
         <button
           type="button"
           onClick={() => setMenuOpen((prev) => !prev)}
@@ -71,7 +71,7 @@ const NavBar = () => {
           )}
         </button>
 
-        {/* Työpöytänavigaatio */}
+        {/* DESKTOP NAV */}
         <nav className="hidden md:flex items-center">
           <ul className="flex items-center gap-10">
             <li>
@@ -109,7 +109,7 @@ const NavBar = () => {
         </nav>
       </div>
 
-      {/* Mobiilin avautuva lista */}
+      {/* MOBILE LIST */}
       {menuOpen && (
         <nav className="md:hidden mt-3 pt-3">
           <ul className="flex flex-col gap-3 text-lg">
