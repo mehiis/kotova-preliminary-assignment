@@ -108,9 +108,8 @@ const Login = ({
       )}
     </div>
 
-    <p className="mt-3 text-sm text-red-600">
-        Tämä ei ole virallinen Kotova portaali!
-    </p>
+    <p className="mt-3 text-sm text-red-600">Tämä ei ole virallinen Kotova portaali!</p>
+    <p className="text-sm">GitHub: <a href="https://github.com/mehiis/kotova-preliminary-assignment" target="_blank" rel="noopener noreferrer"> https://github.com/mehiis/kotova-preliminary-assignment</a></p>
     </>
   );
 };

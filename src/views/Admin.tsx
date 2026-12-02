@@ -40,8 +40,8 @@ const createEmptyForm = (): NewShiftForm => ({
 });
 
 const getUserPhone = (user: User): string | undefined => {
-  const record = user as User & { phone?: string; phoneNumber?: string };
-  return record.phone ?? record.phoneNumber;
+  const record = user as User & { pnumber?: string};
+  return record.pnumber;
 };
 
 const getShiftStartDate = (shift: Shift): Date => {
