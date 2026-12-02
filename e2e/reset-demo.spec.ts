@@ -1,0 +1,14 @@
+import { expect, test } from "@playwright/test";
+import { goToAdminAndResetDemo } from "./helpers/demoSetup";
+
+test.describe("Admin ja demon nollaus", () => {
+  test("avaa manager-näkymän /admin-sivulla ja nollaa demon", async ({
+    page,
+  }) => {
+    await goToAdminAndResetDemo(page);
+
+    await expect(
+      page.getByRole("tab", { name: /pyynnöt/i })
+    ).toBeVisible();
+  });
+});

@@ -1,12 +1,18 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+;
 
 const NavBar = () => {
   const { currentUser, logout } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
-
+  const navigate = useNavigate();
   const closeMenu = () => setMenuOpen(false);
+
+  const handleLogout = () => {
+  logout();
+  navigate("/", { replace: true });
+  };
 
   return (
     <header className="caret-transparent w-full min-w-90 pt-3 pb-2 px-5 mx-auto max-w-295">
@@ -97,13 +103,13 @@ const NavBar = () => {
             )}
 
             <li>
-              <button
-                type="button"
-                className="py-1 text-xl cursor-pointer"
-                onClick={logout}
-              >
-                Kirjaudu ulos
-              </button>
+            <button
+              type="button"
+              className="py-1 text-xl cursor-pointer"
+              onClick={handleLogout}
+            >
+              Kirjaudu ulos
+            </button>
             </li>
           </ul>
         </nav>

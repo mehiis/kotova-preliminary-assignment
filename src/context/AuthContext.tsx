@@ -7,6 +7,7 @@ import {
 } from "react";
 import type { User } from "../types/user";
 
+
 const CURRENT_USER_KEY = "kotova_current_user_v1";
 
 interface AuthContextValue {
@@ -24,6 +25,7 @@ interface AuthProviderProps {
 }
 
 export const AuthProvider = ({ users, children }: AuthProviderProps) => {
+
   const [currentUser, setCurrentUser] = useState<User | null>(() => {
     try {
       const savedId = window.localStorage.getItem(CURRENT_USER_KEY);
@@ -67,8 +69,8 @@ export const AuthProvider = ({ users, children }: AuthProviderProps) => {
   };
 
   const logout = () => {
-    setCurrentUser(null);
-  };
+  setCurrentUser(null);
+};
 
   return (
     <AuthContext.Provider

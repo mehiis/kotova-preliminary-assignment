@@ -9,7 +9,7 @@ import UserSwitcher from "./views/Login";
 import { useShifts } from "./hooks/useShifts";
 
 import { mockUsers } from "./data/mockUsers";
-import { mockShifts } from "./data/mockShifts" 
+import { mockShifts } from "./data/mockShifts";
 
 import { AuthProvider, useAuth } from "./context/AuthContext";
 
@@ -67,55 +67,55 @@ const AppContent = () => {
   }
 
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Layout />}>
-          <Route
-            index
-            element={
-              <Shifts
+    <Routes>
+      <Route path="/" element={<Layout />}>
+        <Route
+          index
+          element={
+            <Shifts
+              shifts={shifts}
+              setShifts={setShifts}
+              currentEmployeeId={currentUser.id}
+            />
+          }
+        />
+        <Route
+          path="my-page"
+          element={
+            <MyPage
+              shifts={shifts}
+              setShifts={setShifts}
+              currentEmployeeId={currentUser.id}
+              currentEmployeeName={currentUser.name}
+            />
+          }
+        />
+        <Route
+          path="admin"
+          element={
+            <ManagerRoute>
+              <Admin
                 shifts={shifts}
                 setShifts={setShifts}
-                currentEmployeeId={currentUser.id}
+                users={mockUsers}
+                onResetShifts={resetShifts}
               />
-            }
-          />
-          <Route
-            path="my-page"
-            element={
-              <MyPage
-                shifts={shifts}
-                setShifts={setShifts}
-                currentEmployeeId={currentUser.id}
-                currentEmployeeName={currentUser.name}
-              />
-            }
-          />
-          <Route
-            path="admin"
-            element={
-              <ManagerRoute>
-                <Admin
-                  shifts={shifts}
-                  setShifts={setShifts}
-                  users={mockUsers}
-                  onResetShifts={resetShifts}
-                />
-              </ManagerRoute>
-            }
-          />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Route>
-      </Routes>
-    </BrowserRouter>
+            </ManagerRoute>
+          }
+        />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
+    </Routes>
   );
 };
 
 const App = () => {
   return (
-    <AuthProvider users={mockUsers}>
-      <AppContent />
-    </AuthProvider>
+    <BrowserRouter>
+      <AuthProvider users={mockUsers}>
+        <AppContent />
+      </AuthProvider>
+    </BrowserRouter>
   );
 };
 
