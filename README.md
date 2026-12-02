@@ -2,7 +2,7 @@
 
 <b>LIVE DEMO: [https://kotova-pa2026.vercel.app/](https://kotova-pa2026.vercel.app/)</b>
 
-This project was made as an assignment for Kotova Oy job applications second round for position "Software Developer Trainee – automaatiot ja integraatiot".
+This project was developed as part of the second-round recruitment process for the "Software Developer Trainee – automaatiot ja integraatiot" -position at Kotova Oy.
 
 ## Goal
 
