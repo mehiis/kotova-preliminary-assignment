@@ -6,9 +6,11 @@ This project was developed as part of the second-round recruitment process for t
 
 ## Goal
 
-Goal was to build a browser-based mini demo that can be tested interactively and helps a cleaning company with shift scheduling or daily operations management. I had to choose the problem to solve my self, scope and used time.
+The goal was to build a browser-based mini-demo that could be tested interactively and would help a cleaning company with shift scheduling or day-to-day operations management.
 
-Goal was to implement at least one working workflow and include handling for a related exceptional situation.
+I was responsible for choosing the problem to solve, defining the scope, and managing the time allocated to the project.
+
+The implementation was required to include at least one functional workflow and appropriate handling of a related exceptional situation.
 
 ## Demo's Content
 
