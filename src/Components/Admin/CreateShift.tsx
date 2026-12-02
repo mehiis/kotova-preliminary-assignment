@@ -83,127 +83,158 @@ const CreateShift = ({ shifts, setShifts }: CreateShiftProps) => {
           onSubmit={handleCreateShift}
           className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
         >
-          <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700">
-              Vuoron otsikko
-            </label>
-            
-            <input
-              type="text"
-              required
-              value={form.title}
-              onChange={(e) => handleChange("title", e.target.value)}
-              placeholder="Esim. Kotisiivous"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
-            />
-          </div>
+            <div>
+              <label
+                htmlFor="shift-title"
+                className="mb-1 block text-xs font-medium text-slate-700"
+              >
+                Vuoron otsikko
+              </label>
+              <input
+                id="shift-title"
+                type="text"
+                required
+                value={form.title}
+                onChange={(e) => handleChange("title", e.target.value)}
+                placeholder="Esim. Kotisiivous"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
+              />
+            </div>
 
-          <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700">
-              Asiakas
-            </label>
-            <input
-              type="text"
-              required
-              value={form.customer}
-              onChange={(e) => handleChange("customer", e.target.value)}
-              placeholder="Asiakkaan nimi"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
-            />
-          </div>
+            <div>
+              <label
+                htmlFor="shift-customer"
+                className="mb-1 block text-xs font-medium text-slate-700"
+              >
+                Asiakas
+              </label>
+              <input
+                id="shift-customer"
+                type="text"
+                required
+                value={form.customer}
+                onChange={(e) => handleChange("customer", e.target.value)}
+                placeholder="Asiakkaan nimi"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
+              />
+            </div>
 
-          <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700">
-              Kaupunki
-            </label>
-            <select
-              value={form.city}
-              onChange={(e) => handleChange("city", e.target.value)}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
-            >
-              {CITIES.map((city) => (
-                <option key={city} value={city}>
-                  {city}
-                </option>
-              ))}
-            </select>
-          </div>
+            <div>
+              <label
+                htmlFor="shift-city"
+                className="mb-1 block text-xs font-medium text-slate-700"
+              >
+                Kaupunki
+              </label>
+              <select
+                id="shift-city"
+                value={form.city}
+                onChange={(e) => handleChange("city", e.target.value)}
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+              >
+                {CITIES.map((city) => (
+                  <option key={city} value={city}>
+                    {city}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-          <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700">
-              Katuosoite
-            </label>
-            <input
-              type="text"
-              required
-              value={form.address}
-              onChange={(e) => handleChange("address", e.target.value)}
-              placeholder="Esim. Mannerheimintie 10"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
-            />
-          </div>
+            <div>
+              <label
+                htmlFor="shift-address"
+                className="mb-1 block text-xs font-medium text-slate-700"
+              >
+                Katuosoite
+              </label>
+              <input
+                id="shift-address"
+                type="text"
+                required
+                value={form.address}
+                onChange={(e) => handleChange("address", e.target.value)}
+                placeholder="Esim. Mannerheimintie 10"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
+              />
+            </div>
 
-          <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700">
-              Postinumero
-            </label>
-            <input
-              type="text"
-              required
-              value={form.zipcode}
-              onChange={(e) => handleChange("zipcode", e.target.value)}
-              placeholder="00100"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
-            />
-          </div>
+            <div>
+              <label
+                htmlFor="shift-zipcode"
+                className="mb-1 block text-xs font-medium text-slate-700"
+              >
+                Postinumero
+              </label>
+              <input
+                id="shift-zipcode"
+                type="text"
+                required
+                value={form.zipcode}
+                onChange={(e) => handleChange("zipcode", e.target.value)}
+                placeholder="00100"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
+              />
+            </div>
 
-          <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700">
-              Päivämäärä
-            </label>
-            <input
-              type="date"
-              required
-              value={form.date}
-              onChange={(e) => handleChange("date", e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
-            />
-          </div>
+            <div>
+              <label
+                htmlFor="shift-date"
+                className="mb-1 block text-xs font-medium text-slate-700"
+              >
+                Päivämäärä
+              </label>
+              <input
+                id="shift-date"
+                type="date"
+                required
+                value={form.date}
+                onChange={(e) => handleChange("date", e.target.value)}
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
+              />
+            </div>
 
-          <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700">
-              Alkuaika
-            </label>
-            <input
-              type="time"
-              required
-              value={form.startTime}
-              onChange={(e) => handleChange("startTime", e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
-            />
-          </div>
+            <div>
+              <label
+                htmlFor="shift-start-time"
+                className="mb-1 block text-xs font-medium text-slate-700"
+              >
+                Alkuaika
+              </label>
+              <input
+                id="shift-start-time"
+                type="time"
+                required
+                value={form.startTime}
+                onChange={(e) => handleChange("startTime", e.target.value)}
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
+              />
+            </div>
 
-          <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700">
-              Loppuaika
-            </label>
-            <input
-              type="time"
-              required
-              value={form.endTime}
-              onChange={(e) => handleChange("endTime", e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
-            />
-          </div>
+            <div>
+              <label
+                htmlFor="shift-end-time"
+                className="mb-1 block text-xs font-medium text-slate-700"
+              >
+                Loppuaika
+              </label>
+              <input
+                id="shift-end-time"
+                type="time"
+                required
+                value={form.endTime}
+                onChange={(e) => handleChange("endTime", e.target.value)}
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
+              />
+            </div>
 
-          <div className="flex items-end">
-            <button
-              type="submit"
-              className="w-full bg-(--accent-color) px-4 py-2 text-sm font-semibold text-white hover:bg-(--focus-color) cursor-pointer"
-            >
-              Lisää vuoro
-            </button>
-          </div>
+            <div className="flex items-end">
+              <button
+                type="submit"
+                className="w-full bg-(--accent-color) px-4 py-2 text-sm font-semibold text-white hover:bg-(--focus-color) cursor-pointer"
+              >
+                Lisää vuoro
+              </button>
+            </div>
         </form>
       </div>
     </>

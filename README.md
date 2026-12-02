@@ -26,6 +26,7 @@ I spent approximately 8 hours of active work on this demo. It features an UI ins
   - Approve shift reservations, delete shifts, and approve shift swaps/releases.
   - Filter unassigned shifts starting within 48 hours so urgent gaps can be handled quickly.
   - Inspect details for both assigned and unassigned shifts, including assigned worker contact info (such as email and phone number) when follow-up is needed.
+  - Responsive UI, works with desktop and mobile
 
 ## Possible Expansions
 
@@ -36,7 +37,8 @@ The project is pretty bare-bones while having core workflows and practical ideas
 
 ## Testing
 
-- e2e tests with playwright + GitHub actions CI.
-  1. Simple navigation test.
-  2. Reserve a shift as employee and manager approves it.
-  3. Reserve shift and give it up, and another employee takes it.
+- **End-to-end tests with Playwright & GitHub Actions CI:** Automated browser tests running in CI covering:
+  1. Basic navigation across views.
+  2. Reserving a shift as an employee and approving it as a manager.
+  3. Requesting/releasing a shift so another employee can pick it up (shift swap/release flow).
+- **Lighthouse audits:** Scored around ~100% across Performance, Best Practices, and Accessibility.
