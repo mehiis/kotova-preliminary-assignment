@@ -211,7 +211,7 @@ const PendingRequestsSection = ({
                     className="text-white self-start border border-emerald-300 bg-emerald-500 px-3 py-1.5 text-xs font-semibold hover:bg-emerald-600 cursor-pointer sm:self-auto"
                   >
                     {isClaimApproval
-                      ? "Hyväksy otto ja vapautus"
+                      ? "Hyväksy vuoronvaihto"
                       : "Hyväksy vapautus"}
                   </button>
                   <button
