@@ -1,4 +1,4 @@
-import type { Shift } from "../types/shift";
+import type { Shift } from "../../types/shift"
 
 interface ShiftCardProps {
   shift: Shift;
