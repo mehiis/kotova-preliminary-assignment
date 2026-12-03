@@ -9,6 +9,7 @@ export const useCurrentUser = (users: User[]) => {
     try {
       const savedId = window.localStorage.getItem(CURRENT_USER_KEY);
       if (!savedId) return null;
+      
       return users.find((u) => u.id === savedId) ?? null;
     } catch {
       return null;
@@ -27,19 +28,6 @@ export const useCurrentUser = (users: User[]) => {
     }
   }, [currentUser]);
 
-  const loginWithPassword = (email: string, password: string): string | null => {
-    const found = users.find(
-      (u) =>
-        u.email.toLowerCase() === email.trim().toLowerCase() &&
-        u.password === password
-    );
-    if (!found) {
-      return "Sähköposti tai salasana ei täsmää mock-käyttäjiin.";
-    }
-    setCurrentUser(found);
-    return null;
-  };
-
   const switchUserQuick = (userId: string) => {
     const found = users.find((u) => u.id === userId);
     if (found) setCurrentUser(found);
@@ -51,7 +39,6 @@ export const useCurrentUser = (users: User[]) => {
 
   return {
     currentUser,
-    loginWithPassword,
     switchUserQuick,
     logout,
   };

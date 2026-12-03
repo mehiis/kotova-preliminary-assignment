@@ -18,7 +18,7 @@ I spent approximately 8 hours of active work on this demo. It features an UI ins
 
 ### Functionalities
 
-- **Login & Auth Context:** Simple user/role switching backed by a React Context and basic auth handling, including a protected `/admin` route so non-manager users cannot access admin tools.
+- **Login & Auth Context:** Simple user/role switching backed by a React Context and basic auth handling, including a client-side route guard for `/admin` route.
 - **Homepage:** Dynamic list of available shifts that workers can reserve. Reservations require manager approval to become active.
   - **Overlap validation:** Blocks a user from booking a shift that overlaps with an already existing shift on their schedule.
   - **City filtering:** Filter shifts by city using the cities where Kotova Oy operates.

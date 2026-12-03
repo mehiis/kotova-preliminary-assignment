@@ -3,21 +3,15 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import Layout from "./Layout";
 import Shifts from "./views/Shifts";
-import MyPage from "./Components/MyPage";
+import MyPage from "./views/MyPage";
 import Admin from "./views/Admin";
-import UserSwitcher from "./views/Login";
+import Login from "./views/Login";
 import { useShifts } from "./hooks/useShifts";
-
 import { mockUsers } from "./data/mockUsers";
 import { mockShifts } from "./data/mockShifts";
-
 import { AuthProvider, useAuth } from "./context/AuthContext";
 
-interface ManagerRouteProps {
-  children: ReactNode;
-}
-
-const ManagerRoute = ({ children }: ManagerRouteProps) => {
+const ManagerRoute = ({ children }: { children: ReactNode }) => {
   const { currentUser } = useAuth();
 
   if (!currentUser || currentUser.role.toLowerCase() !== "manager") {
@@ -27,20 +21,20 @@ const ManagerRoute = ({ children }: ManagerRouteProps) => {
   return <>{children}</>;
 };
 
-const AppContent = () => {
+const AppRoutes = () => {
   const { shifts, setShifts, resetShifts } = useShifts(mockShifts);
   const { currentUser, loginWithPassword, switchUserQuick } = useAuth();
 
   if (!currentUser) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#FAFAFA] px-4 py-10">
-        <UserSwitcher
+      <main className="flex min-h-screen flex-col items-center justify-center bg-[#FAFAFA] px-4 py-10">
+        <Login
           users={mockUsers}
           currentUser={null}
           onQuickSwitch={switchUserQuick}
           onPasswordLogin={loginWithPassword}
         />
-      </div>
+      </main>
     );
   }
 
@@ -87,14 +81,12 @@ const AppContent = () => {
   );
 };
 
-const App = () => {
-  return (
-    <BrowserRouter>
-      <AuthProvider users={mockUsers}>
-        <AppContent />
-      </AuthProvider>
-    </BrowserRouter>
-  );
-};
+const App = () => (
+  <BrowserRouter>
+    <AuthProvider users={mockUsers}>
+      <AppRoutes />
+    </AuthProvider>
+  </BrowserRouter>
+);
 
 export default App;

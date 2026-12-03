@@ -110,7 +110,7 @@ const PendingRequestsSection = ({
             return (
               <div
                 key={`open-req-${shift.id}`}
-                className=" border border-sky-200 bg-sky-50/40 p-4 h-35"
+                className=" border border-sky-200 bg-sky-50/40 p-4 xl:h-35"
               >
                 <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
                   <div>
@@ -171,7 +171,7 @@ const PendingRequestsSection = ({
             return (
               <div
                 key={`rel-${shift.id}`}
-                className="flex flex-col justify-between gap-4 border border-slate-200 p-4 sm:flex-row sm:items-center h-35"
+                className="flex flex-col justify-between gap-4 border border-slate-200 p-4 sm:flex-row sm:items-center xl:h-35"
               >
                 <div>
                   <div className="flex flex-wrap items-center gap-2">

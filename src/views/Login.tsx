@@ -1,4 +1,3 @@
-import { useState, type FormEvent } from "react";
 import type { User } from "../types/user";
 
 interface UserSwitcherProps {
@@ -11,19 +10,7 @@ interface UserSwitcherProps {
 const Login = ({
   users,
   onQuickSwitch,
-  onPasswordLogin,
 }: UserSwitcherProps) => {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
-
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    const err = onPasswordLogin(email, password);
-    setError(err);
-    if (!err) setPassword("");
-  };
-
   return (
     <>
         <div className="mb-6 flex flex-col items-center justify-center text-center">
@@ -54,7 +41,7 @@ const Login = ({
     </div>
 
     <div className="w-full max-w-2xl border border-slate-100 bg-white p-5 shadow-sm">
-      <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 pb-3 justify-center">
+      <div className="flex flex-wrap items-center gap-2 border-slate-100 pb-3 justify-center">
 
         <label className="justify-center items-center gap-2 text-sm text-slate-600">
           <span>Valitse käyttäjä (pikakirjautuminen): </span>
@@ -65,7 +52,6 @@ const Login = ({
                 key={u.id}
                 type="button"
                 onClick={() => {
-                  setError(null);
                   onQuickSwitch(u.id);
                 }}
                 className="border px-3 py-1.5 text-xs font-medium transition-colors text-(--primary-color) bg-(--accent-color) hover:bg-(--focus-color) cursor-pointer">
@@ -73,39 +59,7 @@ const Login = ({
               </button>
             ))}
           </div>
-
       </div>
-
-      <form onSubmit={handleSubmit} className="mt-4 grid gap-3 sm:grid-cols-3">
-        <input
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="etunimi@Kotova.fi"
-          required
-          className="rounded-sm border border-slate-300 px-3 py-2 text-sm text-slate-900 cursor-pointer"
-        />
-        <input
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder="Salasana: 'demo123'"
-          required
-          className="rounded-sm border border-slate-300 px-3 py-2 text-sm text-slate-900 cursor-pointer"
-        />
-        <button
-          type="submit"
-          className="rounded-sm bg-(--accent-color) px-4 py-2 text-sm font-semibold text-white hover:bg-(--focus-color) cursor-pointer"
-        >
-          Kirjaudu
-        </button>
-      </form>
-
-      {error && (
-        <p role="alert" className="mt-2.5 text-xs font-medium text-rose-600">
-          {error}
-        </p>
-      )}
     </div>
 
     <p className="mt-3 text-sm text-red-600">Tämä ei ole virallinen Kotova portaali!</p>
