@@ -33,6 +33,7 @@ const AppRoutes = () => {
           currentUser={null}
           onQuickSwitch={switchUserQuick}
           onPasswordLogin={loginWithPassword}
+          onResetShifts={resetShifts}
         />
       </main>
     );
@@ -70,7 +71,6 @@ const AppRoutes = () => {
                 shifts={shifts}
                 setShifts={setShifts}
                 users={mockUsers}
-                onResetShifts={resetShifts}
               />
             </ManagerRoute>
           }

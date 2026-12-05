@@ -16,7 +16,6 @@ interface AdminProps {
   shifts: Shift[];
   setShifts: Dispatch<SetStateAction<Shift[]>>;
   users: User[];
-  onResetShifts?: () => void;
 }
 
 type AdminTab = "requests" | "open" | "confirmed";
@@ -27,7 +26,7 @@ const TABS: { id: AdminTab; label: string }[] = [
   { id: "confirmed", label: "Vahvistetut tulevat" },
 ];
 
-const Admin = ({ shifts, setShifts, users, onResetShifts }: AdminProps) => {
+const Admin = ({ shifts, setShifts, users }: AdminProps) => {
   const [expandedShiftIds, setExpandedShiftIds] = useState<number[]>([]);
   const [activeTab, setActiveTab] = useState<AdminTab>("requests");
   const [nowMs] = useState(() => Date.now());
@@ -114,15 +113,7 @@ const Admin = ({ shifts, setShifts, users, onResetShifts }: AdminProps) => {
           </p>
         </div>
 
-        {onResetShifts && (
-          <button
-            type="button"
-            onClick={onResetShifts}
-            className="self-start bg-red-200 px-3.5 py-2 text-xs font-semibold text-red-800 hover:bg-red-300 cursor-pointer sm:self-auto"
-          >
-            Nollaa demo
-          </button>
-        )}
+
       </div>
 
       <CreateShift shifts={shifts} setShifts={setShifts} />

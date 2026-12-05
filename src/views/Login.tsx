@@ -5,11 +5,13 @@ interface UserSwitcherProps {
   currentUser: User | null;
   onQuickSwitch: (userId: string) => void;
   onPasswordLogin: (email: string, password: string) => string | null;
+  onResetShifts?: () => void;
 }
 
 const Login = ({
   users,
   onQuickSwitch,
+  onResetShifts,
 }: UserSwitcherProps) => {
   return (
     <>
@@ -61,6 +63,16 @@ const Login = ({
           </div>
       </div>
     </div>
+
+        {onResetShifts && (
+      <button
+        type="button"
+        onClick={onResetShifts}
+        className="self-start bg-red-200 px-3.5 py-2 mt-5 text-xs font-semibold text-red-800 hover:bg-red-300 cursor-pointer sm:self-auto"
+      >
+        Nollaa demo
+      </button>
+    )}
 
     <p className="mt-3 text-sm text-red-600">Tämä ei ole virallinen Kotova portaali!</p>
     <p className="text-sm">GitHub: <a href="https://github.com/mehiis/kotova-preliminary-assignment" target="_blank" rel="noopener noreferrer"> https://github.com/mehiis/kotova-preliminary-assignment</a></p>

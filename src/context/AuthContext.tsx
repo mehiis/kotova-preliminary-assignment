@@ -44,7 +44,7 @@ export const AuthProvider = ({ users, children }: AuthProviderProps) => {
         window.localStorage.removeItem(CURRENT_USER_KEY);
       }
     } catch {
-      // Ohitetaan tallennusvirheet demossa
+      // SKIP DEMO.
     }
   }, [currentUser]);
 
