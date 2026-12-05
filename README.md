@@ -44,3 +44,4 @@ The project is pretty bare-bones while having core workflows and practical ideas
   2. Reserving a shift as an employee and approving it as a manager.
   3. Requesting/releasing a shift so another employee can pick it up (shift swap/release flow).
 - **Lighthouse audits:** Scored around ~100% across Performance, Best Practices, and Accessibility.
+- **Missing:** Unit-tests
