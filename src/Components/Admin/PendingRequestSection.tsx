@@ -94,7 +94,7 @@ const PendingRequestsSection = ({
           Odottavat pyynnöt ({totalCount})
         </h2>
         <p className="text-xs text-slate-600">
-          Hyväksy avoimen vuoron pyytäjä sekä käsittele vapautus- ja otopyynnöt.
+          Hyväksy työvuoropyynnöt, vapautuspyynnöt ja vuoronvaihtopyynnöt.
         </p>
       </div>
 

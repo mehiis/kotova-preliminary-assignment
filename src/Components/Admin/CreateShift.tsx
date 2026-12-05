@@ -232,7 +232,7 @@ const CreateShift = ({ shifts, setShifts }: CreateShiftProps) => {
                 type="submit"
                 className="w-full bg-(--accent-color) px-4 py-2 text-sm font-semibold text-white hover:bg-(--focus-color) cursor-pointer"
               >
-                Lisää vuoro
+                Luo uusi työvuoro
               </button>
             </div>
         </form>

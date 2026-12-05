@@ -65,7 +65,7 @@ const FreeShifts = ({ shifts, nowMs, renderShiftCard }: FreeShiftProps) => {
             Vapaat vuorot ({displayedOpenShifts.length})
           </h2>
           <p className="text-xs text-slate-600">
-            Vuorot, joille ei ole vielä vahvistettu tekijää.
+            Vapaat työvuorot, joille ei ole vielä vahvistettu työntekijää.
           </p>
         </div>
 
@@ -77,7 +77,7 @@ const FreeShifts = ({ shifts, nowMs, renderShiftCard }: FreeShiftProps) => {
             className="h-4 w-4 border-rose-300 text-rose-600 focus:ring-rose-500"
           />
           <span>
-            Suodata alle 48 h sisällä alkavat vuorot ilman tekijää (
+            Suodata alle 48 h sisällä alkavat vuorot ilman työntekijää (
             {urgentUnassignedShifts.length})
           </span>
         </label>

@@ -1,11 +1,11 @@
 import { expect, test } from "@playwright/test";
-import { goToAdminAndResetDemo } from "./helpers/demoSetup";
+import { resetDemo } from "./helpers/demoSetup";
 
 test.describe("Admin and nullyfying demo", () => {
   test("avaa manager-näkymän /admin-sivulla ja nollaa demon", async ({
     page,
   }) => {
-    await goToAdminAndResetDemo(page);
+    await resetDemo(page);
 
     await expect(
       page.getByRole("button", { name: /nollaa demo/i })

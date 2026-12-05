@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import {
-  goToAdminAndResetDemo,
+  resetDemo,
   selectWorker,
   logoutIfPossible,
   selectManager,
@@ -18,7 +18,7 @@ test.describe("Switching shift with another employee", () => {
     const firstWorkerLabel = firstWorker.replace(/\s*\([^)]*\)\s*$/, "").trim();
 
     // 1-2. reset demo, sign in as employee 1 and reserve shift
-    await goToAdminAndResetDemo(page);
+    await resetDemo(page);
     await logoutIfPossible(page);
     await selectWorker(page, firstWorker);
 

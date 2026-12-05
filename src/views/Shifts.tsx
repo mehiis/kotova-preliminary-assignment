@@ -116,7 +116,7 @@ const Shifts = ({ shifts, setShifts, currentEmployeeId }: ShiftsProps) => {
   return (
     <section>
       <div className="bg-(--accent-color) py-8 w-full">
-        <div className="mx-auto xl:w-4xl xl:w-max-4xl xl:flex justify-between sm:items-center px-5 xl:px-0">
+        <div className="mx-auto lg:w-4xl xl:w-max-4xl xl:flex justify-between sm:items-center px-5 xl:px-0">
         <div>
           <h1 className="text-2xl font-bold text-white">
             Vapaat työvuorot
@@ -126,11 +126,13 @@ const Shifts = ({ shifts, setShifts, currentEmployeeId }: ShiftsProps) => {
           </p>
         </div>
 
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <p className="text-sm text-white lg:mt-0 mt-5">Valitse kaupunki:</p>
         <select
           value={selectedCity}
           onChange={(e) => setSelectedCity(e.target.value)}
           aria-label="Suodata kaupungin mukaan"
-          className="rounded-sm border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 my-5 xl:my-0"
+          className="rounded-sm border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 lg:my-5 xl:my-0"
         >
           <option value="ALL">Kaikki kaupungit</option>
           {CITIES.map((city) => (
@@ -140,12 +142,13 @@ const Shifts = ({ shifts, setShifts, currentEmployeeId }: ShiftsProps) => {
           ))}
         </select>
         </div>
+        </div>
       </div>
 
       {feedback && (
         <div
           role="alert"
-          className={`mx-auto xl:w-4xl xl:w-max-4xl xl:flex justify-between sm:items-center px-4 mb-4 border py-3 my-2 text-sm ${
+          className={`mx-4 lg:mx-auto lg:w-4xl xl:w-max-4xl xl:flex justify-between sm:items-center px-4 mt-4 border py-3 text-sm ${
             feedback.type === "error"
               ? "border-rose-200 bg-rose-50 text-rose-800"
               : "border-sky-200 bg-sky-50 text-sky-900"
@@ -160,7 +163,7 @@ const Shifts = ({ shifts, setShifts, currentEmployeeId }: ShiftsProps) => {
           Valituilla ehdoilla ei löytynyt vuoroja.
         </div>
       ) : (
-        <div className="space-y-3 mx-auto xl:w-4xl xl:w-max-4xl px-4 mb-4 py-3 my-2">
+        <div className="space-y-3 mx-auto lg:w-4xl xl:w-max-4xl px-4 mb-4 py-3 my-2">
           {visibleShifts.map((shift) => {
             const isReleasable = shift.releaseStatus === "pending_release";
             const isRequestedByMe = shift.releaseRequestedBy === currentEmployeeId;
@@ -172,7 +175,7 @@ const Shifts = ({ shifts, setShifts, currentEmployeeId }: ShiftsProps) => {
             return (
               <div
                 key={shift.id}
-                className="flex flex-col xl:h-30 h-50 justify-between gap-6 border border-slate-100 bg-white p-4 shadow-sm sm:flex-row sm:items-center hover:bg-slate-50"
+                className="flex flex-col lg:h-30 h-50 justify-between gap-6 border border-slate-100 bg-white p-4 shadow-sm sm:flex-row sm:items-center hover:bg-slate-50"
               >
                 <div>
                   <div className="flex flex-wrap items-center gap-2">

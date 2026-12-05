@@ -7,7 +7,7 @@ export const DEMO_WORKERS = {
 
 export const DEMO_MANAGER = "Jonna Johtaja (manager)";
 
-export async function goToAdminAndResetDemo(page: Page) {
+export async function resetDemo(page: Page) {
   await page.goto("/");
 
   const resetButton = page.getByRole("button", { name: /nollaa demo/i });

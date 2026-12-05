@@ -36,13 +36,13 @@ const UpcomingShifts = ({
           Vahvistetut tulevat vuorot ({confirmedUpcomingShifts.length})
         </h2>
         <p className="text-xs text-slate-600">
-          Tulevat vuorot, joille on kiinnitetty tekijä.
+          Tulevat vuorot, joille on vahvistettu työntekijä.
         </p>
       </div>
 
       {confirmedUpcomingShifts.length === 0 ? (
         <p className="bg-slate-50 p-4 text-sm text-slate-600">
-          Ei vahvistettuja tulevia vuoroja.
+          Ei vahvistettuja tulevia työvuoroja.
         </p>
       ) : (
         <div className="space-y-3">
