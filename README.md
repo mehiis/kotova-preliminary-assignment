@@ -32,7 +32,7 @@ I spent approximately 8 hours of active work on this demo. It features an UI ins
 
 ## Possible Expansions
 
-The project is pretty bare-bones while having core workflows and practical ideas out there, and building it taught me a few useful patterns—such as using `localStorage` for lightweight demo state persistence. It was also a great experience trying to code something from scratch with limited time. Ideas for taking the application further include:
+The project is pretty bare-bones while having core workflows and practical ideas out there, and building it taught me a few useful tricks such as using `localStorage` for lightweight demo state persistence. It was also a great experience trying to code something from scratch with limited time. Ideas for taking the application further include:
 
 - **Shift-specific skill requirements:** Require employees to have specific qualifications or experience before reserving specialized shifts, such as move-out cleaning or allergy-friendly cleaning, to ensure quality service for clients with specific needs.
 - **Shift-specific task checklists:** Attach a checklist to each shift that employees can use as a practical guide on-site, checking off completed tasks before submitting the shift as done.
