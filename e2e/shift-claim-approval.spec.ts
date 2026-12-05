@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import {
-  goToAdminAndResetDemo,
+  resetDemo,
   selectWorker,
   logoutIfPossible,
   selectManager,
@@ -16,7 +16,7 @@ test.describe("Reserving a shift and manager accepts it", () => {
     const workerButtonText = workerName.replace(/\s*\([^)]*\)\s*$/, "").trim();
 
     // 1. Empty demo
-    await goToAdminAndResetDemo(page);
+    await resetDemo(page);
 
     // 2. Sign out and sign in as a worker
     await logoutIfPossible(page);
