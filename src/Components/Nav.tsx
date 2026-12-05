@@ -37,7 +37,6 @@ const NavBar = () => {
           </svg>
         </Link>
 
-        {/* MOBILE NAV */}
         <button
           type="button"
           onClick={() => setMenuOpen((prev) => !prev)}
@@ -77,7 +76,6 @@ const NavBar = () => {
           )}
         </button>
 
-        {/* DESKTOP NAV */}
         <nav className="hidden md:flex items-center">
           <ul className="flex items-center gap-10">
             <li>
@@ -86,13 +84,11 @@ const NavBar = () => {
               </Link>
             </li>
 
-            {currentUser?.role === "worker" && (
               <li>
                 <Link to="/my-page" className="py-1 text-xl hover:underline">
                   Omat vuorot
                 </Link>
               </li>
-            )}
 
             {currentUser?.role === "manager" && (
               <li>
@@ -118,30 +114,28 @@ const NavBar = () => {
       {/* MOBILE LIST */}
       {menuOpen && (
         <nav className="md:hidden mt-3 pt-3">
-          <ul className="flex flex-col gap-3 text-lg">
+          <ul className="flex flex-col text-lg">
             <li>
-              <Link to="/" onClick={closeMenu} className="block py-1">
+              <Link to="/" onClick={closeMenu} className="block py-3">
                 Etusivu
               </Link>
             </li>
 
-            {currentUser?.role === "worker" && (
               <li>
-                <Link to="/my-page" onClick={closeMenu} className="block py-1">
+                <Link to="/my-page" onClick={closeMenu} className="block py-3 border-t border-slate-200">
                   Omat vuorot
                 </Link>
               </li>
-            )}
 
             {currentUser?.role === "manager" && (
               <li>
-                <Link to="/admin" onClick={closeMenu} className="block py-1">
+                <Link to="/admin" onClick={closeMenu} className="block border-t border-slate-200 py-3 ">
                   Vuorohallinta
                 </Link>
               </li>
             )}
 
-            <li className="pt-1 border-t border-slate-100">
+            <li className="py-2 border-t border-slate-200">
               <button
                 type="button"
                 onClick={() => {
