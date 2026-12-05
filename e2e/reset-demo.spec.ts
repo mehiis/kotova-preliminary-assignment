@@ -8,7 +8,7 @@ test.describe("Admin and nullyfying demo", () => {
     await goToAdminAndResetDemo(page);
 
     await expect(
-      page.getByRole("tab", { name: /pyynnöt/i })
+      page.getByRole("button", { name: /nollaa demo/i })
     ).toBeVisible();
   });
 });

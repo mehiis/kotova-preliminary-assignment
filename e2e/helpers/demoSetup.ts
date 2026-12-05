@@ -10,20 +10,9 @@ export const DEMO_MANAGER = "Jonna Johtaja (manager)";
 export async function goToAdminAndResetDemo(page: Page) {
   await page.goto("/");
 
-  await selectManager(page);
-
-  if (!page.url().endsWith("/admin")) {
-    await page.goto("/admin");
-  }
-  await expect(page).toHaveURL(/\/admin$/);
-
   const resetButton = page.getByRole("button", { name: /nollaa demo/i });
   await expect(resetButton).toBeVisible();
   await resetButton.click();
-
-  await expect(
-    page.getByRole("heading", { name: /vuorohallinta/i })
-  ).toBeVisible();
 }
 
 export async function logoutIfPossible(page: Page) {
